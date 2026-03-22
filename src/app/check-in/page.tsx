@@ -5,8 +5,8 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
-import { Heart, Loader2, Sparkles, CheckCircle2, AlertTriangle, PhoneCall, ArrowRight } from 'lucide-react';
-import { generateStudentInsights } from '@/ai/flows/generate-student-insights';
+import { Heart, Loader2, Sparkles, CheckCircle2, AlertTriangle, PhoneCall, ArrowRight, Brain, Zap, Globe } from 'lucide-react';
+import { generateStudentInsights, GenerateStudentInsightsOutput } from '@/ai/flows/generate-student-insights';
 import { assessStudentPriority } from '@/ai/flows/assess-student-priority-flow';
 import { db } from '@/lib/db';
 import { Progress } from '@/components/ui/progress';
@@ -18,7 +18,7 @@ export default function CheckInPage() {
   const [mood, setMood] = useState<Mood | null>(null);
   const [response, setResponse] = useState('');
   const [loading, setLoading] = useState(false);
-  const [insight, setInsight] = useState<string | null>(null);
+  const [insight, setInsight] = useState<GenerateStudentInsightsOutput | null>(null);
   const [isCrisis, setIsCrisis] = useState(false);
   const router = useRouter();
 
@@ -56,13 +56,13 @@ export default function CheckInPage() {
         mood,
         timestamp: new Date(),
         responses: questions,
-        aiInsight: insightRes.insights,
+        aiInsight: insightRes,
         urgencyScore: priorityRes.urgencyScore,
         urgencyJustification: priorityRes.justification,
         isCrisis: priorityRes.isCrisis
       });
 
-      setInsight(insightRes.insights);
+      setInsight(insightRes);
       setStep(3);
     } catch (error) {
       console.error(error);
@@ -78,7 +78,7 @@ export default function CheckInPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-background">
-      <div className="w-full max-w-2xl space-y-6">
+      <div className="w-full max-w-3xl space-y-6">
         {step < 4 && (
           <div className="flex justify-between items-center mb-8">
              <Progress value={(step / 3) * 100} className="h-2 w-full max-w-[200px]" />
@@ -144,16 +144,42 @@ export default function CheckInPage() {
           </Card>
         )}
 
-        {step === 3 && (
+        {step === 3 && insight && (
           <Card className="border-none shadow-2xl animate-in zoom-in duration-700">
             <CardHeader className="text-center">
               <CheckCircle2 className="h-12 w-12 text-primary mx-auto mb-2" />
-              <CardTitle className="text-2xl text-secondary">Thank you for sharing</CardTitle>
-              <CardDescription>Your responses have been sent to your counselor.</CardDescription>
+              <CardTitle className="text-2xl text-secondary">Why You Feel This Way</CardTitle>
+              <CardDescription>A structured look at your current experience.</CardDescription>
             </CardHeader>
-            <CardContent className="bg-primary/10 p-8 rounded-xl mx-6 italic text-secondary leading-relaxed text-lg text-center">
-               "{insight}"
-               <p className="mt-4 text-xs not-italic text-muted-foreground">Disclaimer: This insight is AI-generated and not a clinical diagnosis.</p>
+            <CardContent className="space-y-6 px-8">
+              <div className="bg-primary/10 p-6 rounded-xl italic text-secondary leading-relaxed text-center">
+                 "{insight.reflection}"
+              </div>
+
+              <div className="grid gap-4 md:grid-cols-3">
+                <div className="space-y-2 p-4 bg-muted/50 rounded-lg border border-primary/10">
+                  <div className="flex items-center gap-2 text-primary font-bold">
+                    <Zap className="h-4 w-4" /> Biological
+                  </div>
+                  <p className="text-sm text-secondary/80 leading-relaxed">{insight.biologicalFactors}</p>
+                </div>
+
+                <div className="space-y-2 p-4 bg-muted/50 rounded-lg border border-primary/10">
+                  <div className="flex items-center gap-2 text-primary font-bold">
+                    <Brain className="h-4 w-4" /> Cognitive
+                  </div>
+                  <p className="text-sm text-secondary/80 leading-relaxed">{insight.cognitivePatterns}</p>
+                </div>
+
+                <div className="space-y-2 p-4 bg-muted/50 rounded-lg border border-primary/10">
+                  <div className="flex items-center gap-2 text-primary font-bold">
+                    <Globe className="h-4 w-4" /> Environmental
+                  </div>
+                  <p className="text-sm text-secondary/80 leading-relaxed">{insight.environmentalTriggers}</p>
+                </div>
+              </div>
+
+               <p className="text-center text-xs text-muted-foreground mt-4 italic">Disclaimer: This insight is AI-generated and not a clinical diagnosis.</p>
             </CardContent>
             <CardFooter className="flex justify-center p-8">
               <Button onClick={handleFinish} size="lg" className="px-12 gap-2">

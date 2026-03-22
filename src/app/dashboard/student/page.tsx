@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { db, CheckIn, Goal } from '@/lib/db';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Sparkles, Calendar, MessageSquare, Plus, CheckCircle2, TrendingUp } from 'lucide-react';
+import { Sparkles, Calendar, MessageSquare, Plus, CheckCircle2, TrendingUp, Zap, Brain, Globe } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { format } from 'date-fns';
@@ -110,27 +110,50 @@ export default function StudentDashboard() {
         </Card>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-3">
-         {latestCheckIn && latestCheckIn.aiInsight && (
-          <Card className="md:col-span-2 border-primary/20 bg-primary/5 shadow-md">
+      {latestCheckIn && latestCheckIn.aiInsight && (
+        <div className="grid gap-6 md:grid-cols-3">
+          <Card className="md:col-span-3 border-primary/20 bg-primary/5 shadow-md">
             <CardHeader className="flex flex-row items-center gap-4">
               <div className="p-2 bg-primary/20 rounded-full">
                 <Sparkles className="h-6 w-6 text-primary" />
               </div>
               <div className="space-y-1">
-                <CardTitle className="text-xl">Latest Reflection</CardTitle>
-                <CardDescription>AI insight from your last check-in</CardDescription>
+                <CardTitle className="text-xl">Latest "Why You Feel This Way" Insight</CardTitle>
+                <CardDescription>A breakdown of your last reflection</CardDescription>
               </div>
             </CardHeader>
-            <CardContent>
-              <p className="text-secondary italic leading-relaxed">
-                "{latestCheckIn.aiInsight}"
+            <CardContent className="space-y-6">
+              <p className="text-secondary italic leading-relaxed text-lg text-center bg-white/40 p-4 rounded-lg">
+                "{latestCheckIn.aiInsight.reflection}"
               </p>
+              
+              <div className="grid gap-4 md:grid-cols-3">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 text-primary font-bold text-sm">
+                    <Zap className="h-4 w-4" /> Biological
+                  </div>
+                  <p className="text-xs text-muted-foreground">{latestCheckIn.aiInsight.biologicalFactors}</p>
+                </div>
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 text-primary font-bold text-sm">
+                    <Brain className="h-4 w-4" /> Cognitive
+                  </div>
+                  <p className="text-xs text-muted-foreground">{latestCheckIn.aiInsight.cognitivePatterns}</p>
+                </div>
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 text-primary font-bold text-sm">
+                    <Globe className="h-4 w-4" /> Environmental
+                  </div>
+                  <p className="text-xs text-muted-foreground">{latestCheckIn.aiInsight.environmentalTriggers}</p>
+                </div>
+              </div>
             </CardContent>
           </Card>
-        )}
-        
-        <Card className="shadow-md bg-secondary text-secondary-foreground">
+        </div>
+      )}
+      
+      <div className="grid gap-6 md:grid-cols-3">
+        <Card className="md:col-span-3 shadow-md bg-secondary text-secondary-foreground">
           <CardHeader>
             <CardTitle className="text-lg">Need a quick calm?</CardTitle>
           </CardHeader>

@@ -26,7 +26,10 @@ const GenerateStudentInsightsInputSchema = z.object({
 export type GenerateStudentInsightsInput = z.infer<typeof GenerateStudentInsightsInputSchema>;
 
 const GenerateStudentInsightsOutputSchema = z.object({
-  insights: z.string().describe('Personalized, empathetic insights and reflections for the student.'),
+  reflection: z.string().describe('A brief, empathetic reflection on the student\'s current state.'),
+  biologicalFactors: z.string().describe('Explanation of potential biological factors like sleep, hormones, or energy levels related to their mood.'),
+  cognitivePatterns: z.string().describe('Identification of thinking habits or cognitive patterns that might be influencing their feelings.'),
+  environmentalTriggers: z.string().describe('Analysis of external factors like school, relationships, or work environment that might be contributing.'),
 });
 export type GenerateStudentInsightsOutput = z.infer<typeof GenerateStudentInsightsOutputSchema>;
 
@@ -40,9 +43,10 @@ const prompt = ai.definePrompt({
   name: 'generateStudentInsightsPrompt',
   input: { schema: GenerateStudentInsightsInputSchema },
   output: { schema: GenerateStudentInsightsOutputSchema },
-  prompt: `You are an empathetic and supportive counselor. Your role is to provide personalized and thoughtful insights and reflections to a student based on their mood check-in and questionnaire responses. The goal is to help them better understand their feelings and offer immediate, helpful feedback.
+  prompt: `You are an empathetic and supportive counselor. Your role is to provide personalized and thoughtful insights to a student.
+Instead of just giving general advice, you must explain the "why" behind their feelings.
 
-Here is the student's mood selection and their responses to the questionnaire:
+Analyze the student's mood selection and their responses:
 
 Student's Mood: {{{mood}}}
 
@@ -52,7 +56,13 @@ Questionnaire Responses:
   Answer: {{{this.answer}}}
 {{/each}}
 
-Based on the above, provide a personalized, empathetic reflection that acknowledges their feelings and offers constructive insights or coping strategies. Keep the tone supportive and encouraging.`,
+Provide a detailed breakdown in the following categories:
+1. Reflection: A short, warm acknowledgment of their feelings.
+2. Biological Factors: How things like sleep, nutrition, or physical fatigue might be playing a role.
+3. Cognitive Patterns: What kind of "thinking habits" (like overthinking or self-criticism) might be happening.
+4. Environmental Triggers: How school, family, or social situations are affecting them.
+
+Keep the tone supportive, clinical yet accessible, and encouraging.`,
 });
 
 const generateStudentInsightsFlow = ai.defineFlow(
