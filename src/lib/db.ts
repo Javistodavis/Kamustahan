@@ -25,8 +25,16 @@ export interface Appointment {
   counselorId: string;
   studentName: string;
   counselorName: string;
-  date: Date;
+  date: string; // ISO date string
+  time: string;
   status: 'pending' | 'confirmed' | 'cancelled';
+}
+
+export interface Availability {
+  id: string;
+  counselorId: string;
+  day: string; // e.g., '2024-05-20' or 'Monday'
+  slots: string[]; // e.g., ['09:00 AM', '10:30 AM']
 }
 
 // In-memory mock storage for the session
@@ -53,6 +61,15 @@ const CHECK_INS: CheckIn[] = [
 
 const APPOINTMENTS: Appointment[] = [];
 
+const AVAILABILITY: Availability[] = [
+  {
+    id: 'a1',
+    counselorId: 'c1',
+    day: new Date().toISOString().split('T')[0],
+    slots: ['09:00 AM', '10:30 AM', '01:30 PM', '03:00 PM']
+  }
+];
+
 export const db = {
   getUsers: () => USERS,
   getUser: (id: string) => USERS.find(u => u.id === id),
@@ -64,9 +81,29 @@ export const db = {
     return newCheckIn;
   },
   getAppointments: () => APPOINTMENTS,
+  getStudentAppointments: (studentId: string) => APPOINTMENTS.filter(a => a.studentId === studentId),
+  getCounselorAppointments: (counselorId: string) => APPOINTMENTS.filter(a => a.counselorId === counselorId),
   addAppointment: (app: Omit<Appointment, 'id'>) => {
     const newApp = { ...app, id: Math.random().toString(36).substr(2, 9) };
-    APPOINTMENTS.push(newApp);
+    APPOINTMENTS.push(newApp as Appointment);
     return newApp;
+  },
+  updateAppointmentStatus: (id: string, status: Appointment['status']) => {
+    const app = APPOINTMENTS.find(a => a.id === id);
+    if (app) app.status = status;
+  },
+  getAvailability: (counselorId: string) => AVAILABILITY.filter(a => a.counselorId === counselorId),
+  updateAvailability: (counselorId: string, day: string, slots: string[]) => {
+    const existing = AVAILABILITY.find(a => a.counselorId === counselorId && a.day === day);
+    if (existing) {
+      existing.slots = slots;
+    } else {
+      AVAILABILITY.push({
+        id: Math.random().toString(36).substr(2, 9),
+        counselorId,
+        day,
+        slots
+      });
+    }
   }
 };
