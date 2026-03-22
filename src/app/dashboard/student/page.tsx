@@ -1,24 +1,38 @@
 "use client"
 
 import { useEffect, useState } from 'react';
-import { db, CheckIn } from '@/lib/db';
+import { db, CheckIn, Goal } from '@/lib/db';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Sparkles, Calendar, MessageSquare, Plus } from 'lucide-react';
+import { Sparkles, Calendar, MessageSquare, Plus, CheckCircle2, TrendingUp } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { format } from 'date-fns';
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
+import { Line, LineChart, XAxis, YAxis, ResponsiveContainer, CartesianGrid } from 'recharts';
 
 export default function StudentDashboard() {
   const [checkIns, setCheckIns] = useState<CheckIn[]>([]);
+  const [goals, setGoals] = useState<Goal[]>([]);
   const [userName, setUserName] = useState('');
 
   useEffect(() => {
     setUserName(localStorage.getItem('userName') || 'Student');
     setCheckIns(db.getStudentCheckIns('s1'));
+    setGoals(db.getGoals('s1'));
   }, []);
 
   const latestCheckIn = checkIns[0];
+
+  const chartData = [...checkIns].reverse().map(c => ({
+    date: format(c.timestamp, 'MM/dd'),
+    moodScore: c.mood === 'Great' ? 3 : c.mood === 'Okay' ? 2 : 1
+  }));
+
+  const handleToggleGoal = (id: string) => {
+    db.toggleGoal(id);
+    setGoals([...db.getGoals('s1')]);
+  };
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
@@ -36,15 +50,76 @@ export default function StudentDashboard() {
       </div>
 
       <div className="grid gap-6 md:grid-cols-3">
-        {latestCheckIn && latestCheckIn.aiInsight && (
+        <Card className="md:col-span-2 shadow-md">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <TrendingUp className="h-5 w-5 text-primary" /> Mood Trends
+            </CardTitle>
+            <CardDescription>Your emotional journey over the last few check-ins</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="h-[200px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={chartData}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} opacity={0.3} />
+                  <XAxis dataKey="date" hide />
+                  <YAxis domain={[1, 3]} ticks={[1, 2, 3]} hide />
+                  <Line 
+                    type="monotone" 
+                    dataKey="moodScore" 
+                    stroke="hsl(var(--primary))" 
+                    strokeWidth={3} 
+                    dot={{ fill: 'hsl(var(--primary))', r: 4 }} 
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+            <div className="flex justify-between mt-4 text-xs text-muted-foreground font-medium">
+              <span>Not Good</span>
+              <span>Okay</span>
+              <span>Great</span>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="shadow-md">
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center gap-2">
+              <CheckCircle2 className="h-5 w-5 text-primary" /> Mental Health Goals
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {goals.map(goal => (
+              <div 
+                key={goal.id} 
+                className="flex items-center justify-between p-3 bg-card rounded-lg border cursor-pointer hover:bg-accent/10 transition-colors"
+                onClick={() => handleToggleGoal(goal.id)}
+              >
+                <div className="flex items-center gap-3">
+                  <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all ${goal.completed ? 'bg-primary border-primary' : 'border-muted-foreground'}`}>
+                    {goal.completed && <CheckCircle2 className="h-3 w-3 text-white" />}
+                  </div>
+                  <span className={`text-sm ${goal.completed ? 'line-through text-muted-foreground' : 'text-secondary font-medium'}`}>
+                    {goal.title}
+                  </span>
+                </div>
+                <Badge variant="outline" className="text-[10px] py-0">{goal.category}</Badge>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="grid gap-6 md:grid-cols-3">
+         {latestCheckIn && latestCheckIn.aiInsight && (
           <Card className="md:col-span-2 border-primary/20 bg-primary/5 shadow-md">
             <CardHeader className="flex flex-row items-center gap-4">
               <div className="p-2 bg-primary/20 rounded-full">
                 <Sparkles className="h-6 w-6 text-primary" />
               </div>
               <div className="space-y-1">
-                <CardTitle className="text-xl">Your Latest Reflection</CardTitle>
-                <CardDescription>AI generated insight from your last check-in</CardDescription>
+                <CardTitle className="text-xl">Latest Reflection</CardTitle>
+                <CardDescription>AI insight from your last check-in</CardDescription>
               </div>
             </CardHeader>
             <CardContent>
@@ -54,69 +129,19 @@ export default function StudentDashboard() {
             </CardContent>
           </Card>
         )}
-
-        <Card className="shadow-md">
+        
+        <Card className="shadow-md bg-secondary text-secondary-foreground">
           <CardHeader>
-            <CardTitle className="text-lg">Quick Stats</CardTitle>
+            <CardTitle className="text-lg">Need a quick calm?</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-muted-foreground">Total Check-ins</span>
-              <span className="text-2xl font-bold text-secondary">{checkIns.length}</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-muted-foreground">Next Session</span>
-              <Badge variant="outline" className="border-secondary text-secondary">None Booked</Badge>
-            </div>
-            <Link href="/appointments">
-              <Button variant="outline" size="sm" className="w-full mt-2">Book Counselor</Button>
+            <p className="text-sm opacity-90 italic">"Breathe in for 4, hold for 4, out for 4."</p>
+            <Link href="/tools">
+              <Button variant="secondary" className="w-full bg-white text-secondary hover:bg-white/90">Open Coping Tools</Button>
             </Link>
           </CardContent>
         </Card>
       </div>
-
-      <div className="space-y-4">
-        <h2 className="text-2xl font-bold text-secondary">Recent Activity</h2>
-        <div className="grid gap-4">
-          {checkIns.length > 0 ? (
-            checkIns.map((item) => (
-              <Card key={item.id} className="hover:bg-card/50 transition-colors">
-                <CardContent className="p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                  <div className="flex items-center gap-4">
-                    <div className={cn(
-                      "h-12 w-12 rounded-full flex items-center justify-center text-xl",
-                      item.mood === 'Great' ? "bg-green-100" : item.mood === 'Okay' ? "bg-yellow-100" : "bg-red-100"
-                    )}>
-                      {item.mood === 'Great' ? '😊' : item.mood === 'Okay' ? '😐' : '😔'}
-                    </div>
-                    <div className="space-y-1">
-                      <p className="font-semibold text-secondary">Mood: {item.mood}</p>
-                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                        <Calendar className="h-4 w-4" />
-                        {format(item.timestamp, 'MMM d, yyyy • h:mm a')}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="flex gap-2">
-                    <Button variant="ghost" size="sm" className="gap-2">
-                      <MessageSquare className="h-4 w-4" />
-                      View Details
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            ))
-          ) : (
-            <div className="text-center py-12 text-muted-foreground border-2 border-dashed rounded-xl">
-              No check-ins yet. Take a moment to check in with yourself!
-            </div>
-          )}
-        </div>
-      </div>
     </div>
   );
-}
-
-function cn(...classes: string[]) {
-  return classes.filter(Boolean).join(' ');
 }

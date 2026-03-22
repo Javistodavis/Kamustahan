@@ -17,6 +17,7 @@ export interface CheckIn {
   aiInsight?: string;
   urgencyScore?: number;
   urgencyJustification?: string;
+  isCrisis?: boolean;
 }
 
 export interface Appointment {
@@ -33,11 +34,19 @@ export interface Appointment {
 export interface Availability {
   id: string;
   counselorId: string;
-  day: string; // e.g., '2024-05-20' or 'Monday'
-  slots: string[]; // e.g., ['09:00 AM', '10:30 AM']
+  day: string; // e.g., '2024-05-20'
+  slots: string[];
 }
 
-// In-memory mock storage for the session
+export interface Goal {
+  id: string;
+  studentId: string;
+  title: string;
+  category: 'Mindfulness' | 'Sleep' | 'Social' | 'Activity';
+  completed: boolean;
+}
+
+// In-memory mock storage
 const USERS: User[] = [
   { id: 's1', name: 'Juan Dela Cruz', email: 'juan@example.com', role: 'student' },
   { id: 'c1', name: 'Dr. Maria Clara', email: 'maria@example.com', role: 'counselor' },
@@ -49,18 +58,24 @@ const CHECK_INS: CheckIn[] = [
     studentId: 's1',
     studentName: 'Juan Dela Cruz',
     mood: 'Okay',
+    timestamp: new Date(Date.now() - 86400000 * 2),
+    responses: [{ question: 'What is on your mind?', answer: 'Heavy workload.' }],
+    aiInsight: 'You are managing a lot. Remember to breathe.',
+    urgencyScore: 2
+  },
+  {
+    id: 'ch2',
+    studentId: 's1',
+    studentName: 'Juan Dela Cruz',
+    mood: 'Not Good',
     timestamp: new Date(Date.now() - 86400000),
-    responses: [
-      { question: 'What is on your mind?', answer: 'Studies are getting a bit heavy.' },
-    ],
-    aiInsight: 'It sounds like you are feeling a bit overwhelmed by your academic workload. Remember to take small breaks and breathe.',
-    urgencyScore: 2,
-    urgencyJustification: 'Student reports manageable stress levels related to academics.'
+    responses: [{ question: 'What is on your mind?', answer: 'Feeling quite lonely today.' }],
+    aiInsight: 'Loneliness is hard. Connecting with a friend might help.',
+    urgencyScore: 3
   }
 ];
 
 const APPOINTMENTS: Appointment[] = [];
-
 const AVAILABILITY: Availability[] = [
   {
     id: 'a1',
@@ -68,6 +83,11 @@ const AVAILABILITY: Availability[] = [
     day: new Date().toISOString().split('T')[0],
     slots: ['09:00 AM', '10:30 AM', '01:30 PM', '03:00 PM']
   }
+];
+
+const GOALS: Goal[] = [
+  { id: 'g1', studentId: 's1', title: 'Mediate for 5 mins', category: 'Mindfulness', completed: false },
+  { id: 'g2', studentId: 's1', title: 'Sleep 8 hours', category: 'Sleep', completed: true },
 ];
 
 export const db = {
@@ -80,6 +100,11 @@ export const db = {
     CHECK_INS.push(newCheckIn);
     return newCheckIn;
   },
+  getGoals: (studentId: string) => GOALS.filter(g => g.studentId === studentId),
+  toggleGoal: (id: string) => {
+    const goal = GOALS.find(g => g.id === id);
+    if (goal) goal.completed = !goal.completed;
+  },
   getAppointments: () => APPOINTMENTS,
   getStudentAppointments: (studentId: string) => APPOINTMENTS.filter(a => a.studentId === studentId),
   getCounselorAppointments: (counselorId: string) => APPOINTMENTS.filter(a => a.counselorId === counselorId),
@@ -88,22 +113,13 @@ export const db = {
     APPOINTMENTS.push(newApp as Appointment);
     return newApp;
   },
-  updateAppointmentStatus: (id: string, status: Appointment['status']) => {
-    const app = APPOINTMENTS.find(a => a.id === id);
-    if (app) app.status = status;
-  },
   getAvailability: (counselorId: string) => AVAILABILITY.filter(a => a.counselorId === counselorId),
   updateAvailability: (counselorId: string, day: string, slots: string[]) => {
     const existing = AVAILABILITY.find(a => a.counselorId === counselorId && a.day === day);
     if (existing) {
       existing.slots = slots;
     } else {
-      AVAILABILITY.push({
-        id: Math.random().toString(36).substr(2, 9),
-        counselorId,
-        day,
-        slots
-      });
+      AVAILABILITY.push({ id: Math.random().toString(36).substr(2, 9), counselorId, day, slots });
     }
   }
 };
