@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Heart, LayoutDashboard, Calendar, LogOut, CheckSquare, Clock, Wind, BookOpen } from 'lucide-react';
+import { Heart, LayoutDashboard, Calendar, LogOut, CheckSquare, Clock, Wind, BookOpen, Beaker, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useEffect, useState } from 'react';
@@ -26,6 +26,8 @@ export function Navigation() {
     ...(role === 'student' ? [
       { name: 'Check-in', href: '/check-in', icon: CheckSquare },
       { name: 'Coping Tools', href: '/tools', icon: Wind },
+      { name: 'Experiments', href: '/experiments', icon: Beaker },
+      { name: 'Relationships', href: '/relationships', icon: Users },
       { name: 'Education', href: '/education', icon: BookOpen },
     ] : []),
     ...(role === 'counselor' ? [

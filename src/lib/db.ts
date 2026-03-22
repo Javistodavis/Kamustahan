@@ -53,6 +53,29 @@ export interface Goal {
   completed: boolean;
 }
 
+export interface Experiment {
+  id: string;
+  studentId: string;
+  title: string;
+  description: string;
+  durationDays: number;
+  startDate?: Date;
+  status: 'available' | 'active' | 'completed';
+  results?: string;
+}
+
+export interface RelationshipAnalysis {
+  id: string;
+  studentId: string;
+  timestamp: Date;
+  conflictDescription: string;
+  analysis: {
+    whatWentWrong: string;
+    communicationTips: string[];
+    attachmentPerspective: string;
+  };
+}
+
 // In-memory mock storage
 const USERS: User[] = [
   { id: 's1', name: 'Juan Dela Cruz', email: 'juan@example.com', role: 'student' },
@@ -92,6 +115,14 @@ const GOALS: Goal[] = [
   { id: 'g2', studentId: 's1', title: 'Sleep 8 hours', category: 'Sleep', completed: true },
 ];
 
+const EXPERIMENTS: Experiment[] = [
+  { id: 'e1', studentId: 's1', title: '7-Hour Sleep Test', description: 'Try sleeping at least 7 hours for 3 consecutive days.', durationDays: 3, status: 'available' },
+  { id: 'e2', studentId: 's1', title: 'Digital Detox', description: 'Limit social media to 30 minutes a day for a week.', durationDays: 7, status: 'available' },
+  { id: 'e3', studentId: 's1', title: 'Movement Hack', description: 'Walk for 15 minutes immediately after waking up for 5 days.', durationDays: 5, status: 'available' },
+];
+
+const RELATIONSHIP_ANALYSES: RelationshipAnalysis[] = [];
+
 export const db = {
   getUsers: () => USERS,
   getUser: (id: string) => USERS.find(u => u.id === id),
@@ -124,6 +155,27 @@ export const db = {
       AVAILABILITY.push({ id: Math.random().toString(36).substr(2, 9), counselorId, day, slots });
     }
   },
+  getExperiments: (studentId: string) => EXPERIMENTS.filter(e => e.studentId === studentId),
+  startExperiment: (id: string) => {
+    const exp = EXPERIMENTS.find(e => e.id === id);
+    if (exp) {
+      exp.status = 'active';
+      exp.startDate = new Date();
+    }
+  },
+  completeExperiment: (id: string, results: string) => {
+    const exp = EXPERIMENTS.find(e => e.id === id);
+    if (exp) {
+      exp.status = 'completed';
+      exp.results = results;
+    }
+  },
+  addRelationshipAnalysis: (analysis: Omit<RelationshipAnalysis, 'id'>) => {
+    const newAnalysis = { ...analysis, id: Math.random().toString(36).substr(2, 9) };
+    RELATIONSHIP_ANALYSES.push(newAnalysis as RelationshipAnalysis);
+    return newAnalysis;
+  },
+  getRelationshipAnalyses: (studentId: string) => RELATIONSHIP_ANALYSES.filter(r => r.studentId === studentId).sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime()),
   getPrioritizedStudents: () => {
     const studentMap: Record<string, { name: string, count: number, maxUrgency: number, latestCheckIn: CheckIn }> = {};
     
