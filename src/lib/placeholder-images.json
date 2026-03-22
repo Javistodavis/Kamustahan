@@ -1,3 +1,22 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-support",
+      "description": "A supportive hand-holding or nature scene evoking calm",
+      "imageUrl": "https://picsum.photos/seed/kamustahan/1200/800",
+      "imageHint": "nature calm"
+    },
+    {
+      "id": "avatar-student",
+      "description": "Student avatar",
+      "imageUrl": "https://picsum.photos/seed/student/200/200",
+      "imageHint": "student person"
+    },
+    {
+      "id": "avatar-counselor",
+      "description": "Counselor avatar",
+      "imageUrl": "https://picsum.photos/seed/counselor/200/200",
+      "imageHint": "counselor person"
+    }
+  ]
 }
