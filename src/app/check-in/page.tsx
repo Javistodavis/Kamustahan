@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
-import { Heart, Loader2, Sparkles, CheckCircle2, AlertTriangle, PhoneCall } from 'lucide-react';
+import { Heart, Loader2, Sparkles, CheckCircle2, AlertTriangle, PhoneCall, ArrowRight } from 'lucide-react';
 import { generateStudentInsights } from '@/ai/flows/generate-student-insights';
 import { assessStudentPriority } from '@/ai/flows/assess-student-priority-flow';
 import { db } from '@/lib/db';
@@ -37,7 +37,7 @@ export default function CheckInPage() {
 
     try {
       const priorityRes = await assessStudentPriority({ 
-        studentId: 's1', 
+        studentId: localStorage.getItem('userId') || 's1', 
         mood, 
         questionnaireResponses: questions 
       });
@@ -51,8 +51,8 @@ export default function CheckInPage() {
       const insightRes = await generateStudentInsights({ mood, questionnaireResponses: questions });
 
       db.addCheckIn({
-        studentId: 's1',
-        studentName: 'Juan Dela Cruz',
+        studentId: localStorage.getItem('userId') || 's1',
+        studentName: localStorage.getItem('userName') || 'Student',
         mood,
         timestamp: new Date(),
         responses: questions,
@@ -69,6 +69,11 @@ export default function CheckInPage() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleFinish = () => {
+    const role = localStorage.getItem('userRole') || 'student';
+    router.push(`/dashboard/${role}`);
   };
 
   return (
@@ -144,15 +149,15 @@ export default function CheckInPage() {
             <CardHeader className="text-center">
               <CheckCircle2 className="h-12 w-12 text-primary mx-auto mb-2" />
               <CardTitle className="text-2xl text-secondary">Thank you for sharing</CardTitle>
-              <CardDescription>Here's a reflection for you</CardDescription>
+              <CardDescription>Your responses have been sent to your counselor.</CardDescription>
             </CardHeader>
             <CardContent className="bg-primary/10 p-8 rounded-xl mx-6 italic text-secondary leading-relaxed text-lg text-center">
                "{insight}"
                <p className="mt-4 text-xs not-italic text-muted-foreground">Disclaimer: This insight is AI-generated and not a clinical diagnosis.</p>
             </CardContent>
             <CardFooter className="flex justify-center p-8">
-              <Button onClick={() => router.push('/dashboard/student')} size="lg" className="px-12">
-                Return to Dashboard
+              <Button onClick={handleFinish} size="lg" className="px-12 gap-2">
+                Continue to Dashboard <ArrowRight className="h-4 w-4" />
               </Button>
             </CardFooter>
           </Card>
@@ -175,13 +180,6 @@ export default function CheckInPage() {
                     <p className="text-lg text-primary font-mono">1553</p>
                   </div>
                 </div>
-                <div className="flex items-center gap-4 p-4 bg-secondary/5 rounded-lg">
-                  <PhoneCall className="h-6 w-6 text-primary" />
-                  <div>
-                    <p className="font-bold">Hopeline PH</p>
-                    <p className="text-lg text-primary font-mono">0917-558-4673</p>
-                  </div>
-                </div>
               </div>
               <p className="text-center text-muted-foreground italic">You are not alone. There are people who want to listen and help.</p>
             </CardContent>
@@ -189,7 +187,7 @@ export default function CheckInPage() {
                <Button onClick={() => router.push('/appointments')} size="lg" className="w-full">
                 Talk to a School Counselor
               </Button>
-              <Button variant="outline" onClick={() => router.push('/dashboard/student')} className="w-full">
+              <Button variant="outline" onClick={handleFinish} className="w-full">
                 Back to Dashboard
               </Button>
             </CardFooter>

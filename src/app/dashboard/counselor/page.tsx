@@ -4,17 +4,19 @@ import { useEffect, useState } from 'react';
 import { db, CheckIn } from '@/lib/db';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { AlertCircle, Calendar, Filter, Users, ArrowUpRight } from 'lucide-react';
+import { AlertCircle, Calendar, Filter, Users, ArrowUpRight, Siren, MessageSquare } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { format } from 'date-fns';
 
 export default function CounselorDashboard() {
+  const [prioritizedStudents, setPrioritizedStudents] = useState<any[]>([]);
   const [checkIns, setCheckIns] = useState<CheckIn[]>([]);
   const [userName, setUserName] = useState('');
 
   useEffect(() => {
     setUserName(localStorage.getItem('userName') || 'Counselor');
     setCheckIns(db.getCheckIns());
+    setPrioritizedStudents(db.getPrioritizedStudents());
   }, []);
 
   const getUrgencyColor = (score: number) => {
@@ -49,8 +51,8 @@ export default function CounselorDashboard() {
               <Users className="h-6 w-6" />
             </div>
             <div>
-              <p className="text-sm text-muted-foreground">Assigned Students</p>
-              <p className="text-2xl font-bold text-secondary">24</p>
+              <p className="text-sm text-muted-foreground">Total Students</p>
+              <p className="text-2xl font-bold text-secondary">{prioritizedStudents.length}</p>
             </div>
           </CardContent>
         </Card>
@@ -60,7 +62,7 @@ export default function CounselorDashboard() {
               <AlertCircle className="h-6 w-6" />
             </div>
             <div>
-              <p className="text-sm text-muted-foreground">High Urgency</p>
+              <p className="text-sm text-muted-foreground">High Urgency Cases</p>
               <p className="text-2xl font-bold text-destructive">
                 {checkIns.filter(c => (c.urgencyScore || 0) >= 4).length}
               </p>
@@ -80,49 +82,82 @@ export default function CounselorDashboard() {
         </Card>
       </div>
 
-      <div className="space-y-4">
-        <h2 className="text-2xl font-bold text-secondary">Student Priorities</h2>
-        <Card className="shadow-md overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left">
-              <thead className="bg-card border-b">
-                <tr>
-                  <th className="p-4 font-semibold text-secondary">Student</th>
-                  <th className="p-4 font-semibold text-secondary">Mood</th>
-                  <th className="p-4 font-semibold text-secondary">Urgency</th>
-                  <th className="p-4 font-semibold text-secondary">Date</th>
-                  <th className="p-4 font-semibold text-secondary text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y">
-                {checkIns.map((item) => (
-                  <tr key={item.id} className="hover:bg-muted/30 transition-colors">
-                    <td className="p-4 font-medium text-secondary">{item.studentName}</td>
-                    <td className="p-4">
-                      <div className="flex items-center gap-2">
-                        <span>{item.mood === 'Great' ? '😊' : item.mood === 'Okay' ? '😐' : '😔'}</span>
-                        <span className="text-sm">{item.mood}</span>
-                      </div>
-                    </td>
-                    <td className="p-4">
-                      <Badge className={getUrgencyColor(item.urgencyScore || 1)}>
-                        Level {item.urgencyScore || 1}
-                      </Badge>
-                    </td>
-                    <td className="p-4 text-sm text-muted-foreground">
-                      {format(item.timestamp, 'MMM d, h:mm a')}
-                    </td>
-                    <td className="p-4 text-right">
-                      <Button variant="ghost" size="sm" className="gap-2 text-primary">
-                        Review <ArrowUpRight className="h-4 w-4" />
-                      </Button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+      <div className="grid gap-8 lg:grid-cols-3">
+        {/* Priority Ranking Section */}
+        <div className="lg:col-span-1 space-y-4">
+          <h2 className="text-xl font-bold text-secondary flex items-center gap-2">
+            <Siren className="h-5 w-5 text-destructive" /> Priority Queue
+          </h2>
+          <div className="space-y-3">
+            {prioritizedStudents.map((student, index) => (
+              <Card key={student.id} className={`shadow-sm border-l-4 ${student.maxUrgency >= 4 ? 'border-l-destructive bg-destructive/5' : 'border-l-primary'}`}>
+                <CardContent className="p-4 space-y-3">
+                  <div className="flex justify-between items-start">
+                    <div>
+                      <p className="font-bold text-secondary">{student.name}</p>
+                      <p className="text-xs text-muted-foreground">{student.count} total check-ins</p>
+                    </div>
+                    <Badge className={getUrgencyColor(student.maxUrgency)}>
+                      Level {student.maxUrgency}
+                    </Badge>
+                  </div>
+                  <div className="text-xs bg-white/50 p-2 rounded italic">
+                    Latest: "{student.latestCheckIn.responses[0].answer.substring(0, 50)}..."
+                  </div>
+                  <Button variant="outline" size="sm" className="w-full text-xs h-8 gap-2">
+                    <MessageSquare className="h-3 w-3" /> Outreach Required
+                  </Button>
+                </CardContent>
+              </Card>
+            ))}
           </div>
-        </Card>
+        </div>
+
+        {/* Recent Activity Section */}
+        <div className="lg:col-span-2 space-y-4">
+          <h2 className="text-xl font-bold text-secondary">Detailed Student Activity</h2>
+          <Card className="shadow-md overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left">
+                <thead className="bg-card border-b">
+                  <tr>
+                    <th className="p-4 font-semibold text-secondary">Student</th>
+                    <th className="p-4 font-semibold text-secondary">Mood</th>
+                    <th className="p-4 font-semibold text-secondary">Urgency</th>
+                    <th className="p-4 font-semibold text-secondary">Date</th>
+                    <th className="p-4 font-semibold text-secondary text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y">
+                  {checkIns.map((item) => (
+                    <tr key={item.id} className="hover:bg-muted/30 transition-colors">
+                      <td className="p-4 font-medium text-secondary">{item.studentName}</td>
+                      <td className="p-4">
+                        <div className="flex items-center gap-2">
+                          <span>{item.mood === 'Great' ? '😊' : item.mood === 'Okay' ? '😐' : '😔'}</span>
+                          <span className="text-sm">{item.mood}</span>
+                        </div>
+                      </td>
+                      <td className="p-4">
+                        <Badge className={getUrgencyColor(item.urgencyScore || 1)}>
+                          Level {item.urgencyScore || 1}
+                        </Badge>
+                      </td>
+                      <td className="p-4 text-sm text-muted-foreground">
+                        {format(item.timestamp, 'MMM d, h:mm a')}
+                      </td>
+                      <td className="p-4 text-right">
+                        <Button variant="ghost" size="sm" className="gap-2 text-primary">
+                          Review <ArrowUpRight className="h-4 w-4" />
+                        </Button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+        </div>
       </div>
     </div>
   );

@@ -115,11 +115,41 @@ export const db = {
   },
   getAvailability: (counselorId: string) => AVAILABILITY.filter(a => a.counselorId === counselorId),
   updateAvailability: (counselorId: string, day: string, slots: string[]) => {
-    const existing = AVAILABILITY.find(a => a.counselorId === counselorId && a.day === day);
-    if (existing) {
-      existing.slots = slots;
+    const existingIndex = AVAILABILITY.findIndex(a => a.counselorId === counselorId && a.day === day);
+    if (existingIndex > -1) {
+      AVAILABILITY[existingIndex].slots = slots;
     } else {
       AVAILABILITY.push({ id: Math.random().toString(36).substr(2, 9), counselorId, day, slots });
     }
+  },
+  // Logic to rank students for the counselor
+  getPrioritizedStudents: () => {
+    const studentMap: Record<string, { name: string, count: number, maxUrgency: number, latestCheckIn: CheckIn }> = {};
+    
+    CHECK_INS.forEach(c => {
+      if (!studentMap[c.studentId]) {
+        studentMap[c.studentId] = { 
+          name: c.studentName, 
+          count: 0, 
+          maxUrgency: 0, 
+          latestCheckIn: c 
+        };
+      }
+      studentMap[c.studentId].count += 1;
+      studentMap[c.studentId].maxUrgency = Math.max(studentMap[c.studentId].maxUrgency, c.urgencyScore || 0);
+      
+      if (c.timestamp > studentMap[c.studentId].latestCheckIn.timestamp) {
+        studentMap[c.studentId].latestCheckIn = c;
+      }
+    });
+
+    return Object.entries(studentMap)
+      .map(([id, data]) => ({
+        id,
+        ...data,
+        // Calculate priority score: High urgency weighted heavily + frequency
+        priorityScore: (data.maxUrgency * 10) + (data.count * 2)
+      }))
+      .sort((a, b) => b.priorityScore - a.priorityScore);
   }
 };
