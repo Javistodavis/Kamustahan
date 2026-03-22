@@ -87,11 +87,11 @@ export default function CheckInPage() {
         )}
 
         {step === 1 && (
-          <Card className="border-none shadow-2xl animate-in slide-in-from-bottom duration-500">
+          <Card className="border-none shadow-2xl animate-in slide-in-from-bottom duration-500 bg-white/80 backdrop-blur-sm">
             <CardHeader className="text-center">
               <Heart className="h-12 w-12 text-primary fill-primary mx-auto mb-4" />
-              <CardTitle className="text-3xl font-bold text-secondary">How are you today?</CardTitle>
-              <CardDescription className="text-lg">Select the mood that best describes your feeling right now.</CardDescription>
+              <CardTitle className="text-3xl font-bold text-secondary">Kamustahan: How are you?</CardTitle>
+              <CardDescription className="text-lg">Your reflection helps us understand how to support you better.</CardDescription>
             </CardHeader>
             <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-6 p-8">
               {[
@@ -113,19 +113,19 @@ export default function CheckInPage() {
         )}
 
         {step === 2 && (
-          <Card className="border-none shadow-2xl animate-in slide-in-from-right duration-500">
+          <Card className="border-none shadow-2xl animate-in slide-in-from-right duration-500 bg-white/80 backdrop-blur-sm">
             <CardHeader>
-              <CardTitle className="text-2xl text-secondary">Tell us more about it...</CardTitle>
+              <CardTitle className="text-2xl text-secondary">Share your thoughts...</CardTitle>
               <CardDescription>
-                {mood === 'Great' ? "We're happy to hear! What made your day special?" : 
-                 mood === 'Okay' ? "A bit of a mixed day? Share what's on your mind." :
-                 "We're here for you. What's been difficult today?"}
+                {mood === 'Great' ? "That's wonderful! What made your day special?" : 
+                 mood === 'Okay' ? "A bit of a mixed day? Tell us what's on your mind." :
+                 "We're sorry to hear that. What's been the most difficult part of today?"}
               </CardDescription>
             </CardHeader>
             <CardContent>
               <Textarea
-                placeholder="Type your reflections here..."
-                className="min-h-[200px] text-lg p-6 rounded-xl"
+                placeholder="Type your reflection here. Your counselor will review this to help prioritize support sessions."
+                className="min-h-[200px] text-lg p-6 rounded-xl bg-muted/20"
                 value={response}
                 onChange={(e) => setResponse(e.target.value)}
               />
@@ -135,55 +135,55 @@ export default function CheckInPage() {
               <Button 
                 onClick={handleSubmit} 
                 disabled={!response || loading}
-                className="px-8"
+                className="px-8 shadow-lg transition-transform hover:scale-105"
               >
                 {loading ? <Loader2 className="animate-spin mr-2" /> : <Sparkles className="mr-2 h-4 w-4" />}
-                Get Insights
+                Analyze & Finish
               </Button>
             </CardFooter>
           </Card>
         )}
 
         {step === 3 && insight && (
-          <Card className="border-none shadow-2xl animate-in zoom-in duration-700">
+          <Card className="border-none shadow-2xl animate-in zoom-in duration-700 bg-white/80 backdrop-blur-sm">
             <CardHeader className="text-center">
               <CheckCircle2 className="h-12 w-12 text-primary mx-auto mb-2" />
-              <CardTitle className="text-2xl text-secondary">Why You Feel This Way</CardTitle>
-              <CardDescription>A structured look at your current experience.</CardDescription>
+              <CardTitle className="text-2xl text-secondary">Insights Generated</CardTitle>
+              <CardDescription>Your counselor has received your report. Here's a quick AI breakdown for you.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6 px-8">
-              <div className="bg-primary/10 p-6 rounded-xl italic text-secondary leading-relaxed text-center">
+              <div className="bg-primary/10 p-6 rounded-xl italic text-secondary leading-relaxed text-center font-medium border border-primary/20">
                  "{insight.reflection}"
               </div>
 
               <div className="grid gap-4 md:grid-cols-3">
-                <div className="space-y-2 p-4 bg-muted/50 rounded-lg border border-primary/10">
+                <div className="space-y-2 p-4 bg-muted/50 rounded-lg border border-primary/10 transition-colors hover:bg-muted/80">
                   <div className="flex items-center gap-2 text-primary font-bold">
                     <Zap className="h-4 w-4" /> Biological
                   </div>
-                  <p className="text-sm text-secondary/80 leading-relaxed">{insight.biologicalFactors}</p>
+                  <p className="text-xs text-secondary/80 leading-relaxed">{insight.biologicalFactors}</p>
                 </div>
 
-                <div className="space-y-2 p-4 bg-muted/50 rounded-lg border border-primary/10">
+                <div className="space-y-2 p-4 bg-muted/50 rounded-lg border border-primary/10 transition-colors hover:bg-muted/80">
                   <div className="flex items-center gap-2 text-primary font-bold">
                     <Brain className="h-4 w-4" /> Cognitive
                   </div>
-                  <p className="text-sm text-secondary/80 leading-relaxed">{insight.cognitivePatterns}</p>
+                  <p className="text-xs text-secondary/80 leading-relaxed">{insight.cognitivePatterns}</p>
                 </div>
 
-                <div className="space-y-2 p-4 bg-muted/50 rounded-lg border border-primary/10">
+                <div className="space-y-2 p-4 bg-muted/50 rounded-lg border border-primary/10 transition-colors hover:bg-muted/80">
                   <div className="flex items-center gap-2 text-primary font-bold">
                     <Globe className="h-4 w-4" /> Environmental
                   </div>
-                  <p className="text-sm text-secondary/80 leading-relaxed">{insight.environmentalTriggers}</p>
+                  <p className="text-xs text-secondary/80 leading-relaxed">{insight.environmentalTriggers}</p>
                 </div>
               </div>
 
-               <p className="text-center text-xs text-muted-foreground mt-4 italic">Disclaimer: This insight is AI-generated and not a clinical diagnosis.</p>
+               <p className="text-center text-[10px] text-muted-foreground mt-4 italic">This report is shared with your counselor to prioritize your care.</p>
             </CardContent>
             <CardFooter className="flex justify-center p-8">
-              <Button onClick={handleFinish} size="lg" className="px-12 gap-2">
-                Continue to Dashboard <ArrowRight className="h-4 w-4" />
+              <Button onClick={handleFinish} size="lg" className="px-12 gap-2 shadow-xl hover:scale-105 transition-transform">
+                Go to Dashboard <ArrowRight className="h-4 w-4" />
               </Button>
             </CardFooter>
           </Card>
@@ -193,28 +193,28 @@ export default function CheckInPage() {
           <Card className="border-destructive shadow-2xl animate-in zoom-in duration-700 bg-destructive/5">
             <CardHeader className="text-center">
               <AlertTriangle className="h-16 w-16 text-destructive mx-auto mb-4" />
-              <CardTitle className="text-3xl font-bold text-destructive">We're here for you</CardTitle>
-              <CardDescription className="text-lg">Your responses indicate you might be going through a very difficult time. Please reach out for immediate support.</CardDescription>
+              <CardTitle className="text-3xl font-bold text-destructive">Urgent Care Required</CardTitle>
+              <CardDescription className="text-lg">Based on your responses, we've flagged this for immediate counselor review. Please use the resources below right now.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6 p-8">
               <div className="bg-white p-6 rounded-xl border-2 border-destructive/20 space-y-4">
-                <h3 className="font-bold text-xl text-secondary">Crisis Resources</h3>
-                <div className="flex items-center gap-4 p-4 bg-secondary/5 rounded-lg">
+                <h3 className="font-bold text-xl text-secondary">Immediate Help</h3>
+                <div className="flex items-center gap-4 p-4 bg-secondary/5 rounded-lg border border-secondary/10">
                   <PhoneCall className="h-6 w-6 text-primary" />
                   <div>
                     <p className="font-bold">National Mental Health Hotline</p>
-                    <p className="text-lg text-primary font-mono">1553</p>
+                    <p className="text-2xl text-primary font-mono font-bold tracking-tighter">1553</p>
                   </div>
                 </div>
               </div>
-              <p className="text-center text-muted-foreground italic">You are not alone. There are people who want to listen and help.</p>
+              <p className="text-center text-muted-foreground italic text-sm">You are not alone. A counselor will reach out to you as a priority.</p>
             </CardContent>
             <CardFooter className="flex flex-col gap-4 p-8">
-               <Button onClick={() => router.push('/appointments')} size="lg" className="w-full">
-                Talk to a School Counselor
+               <Button onClick={() => router.push('/appointments')} size="lg" className="w-full shadow-lg">
+                Book Crisis In-Person Session
               </Button>
               <Button variant="outline" onClick={handleFinish} className="w-full">
-                Back to Dashboard
+                View Dashboard
               </Button>
             </CardFooter>
           </Card>

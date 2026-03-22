@@ -89,7 +89,7 @@ const CHECK_INS: CheckIn[] = [
     studentName: 'Juan Dela Cruz',
     mood: 'Okay',
     timestamp: new Date(Date.now() - 86400000 * 2),
-    responses: [{ question: 'What is on your mind?', answer: 'Heavy workload.' }],
+    responses: [{ question: 'What is on your mind?', answer: 'Heavy workload and feeling isolated.' }],
     aiInsight: {
       reflection: 'You are managing a lot. Remember to breathe.',
       biologicalFactors: 'Stress from workload can lead to cortisol spikes, affecting your sleep quality.',
@@ -200,6 +200,7 @@ export const db = {
       .map(([id, data]) => ({
         id,
         ...data,
+        // Priority formula: Severity weight + Frequency weight
         priorityScore: (data.maxUrgency * 10) + (data.count * 2)
       }))
       .sort((a, b) => b.priorityScore - a.priorityScore);
