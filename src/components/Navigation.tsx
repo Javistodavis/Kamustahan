@@ -11,10 +11,13 @@ export function Navigation() {
   const pathname = usePathname();
   const router = useRouter();
   const [role, setRole] = useState<string | null>(null);
+  const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
+    setIsMounted(true);
     // Sync role from localStorage
-    setRole(localStorage.getItem('userRole'));
+    const storedRole = localStorage.getItem('userRole');
+    setRole(storedRole);
   }, [pathname]);
 
   const handleLogout = () => {
@@ -23,7 +26,10 @@ export function Navigation() {
     router.push('/');
   };
 
-  // If the user is not logged in, do not show any navigation shell (sidebar or bottom nav)
+  // Avoid hydration mismatch by waiting for mount
+  if (!isMounted) return null;
+
+  // If the user is not logged in (no role found), do not show any navigation shell (sidebar or bottom nav)
   if (!role) {
     return null;
   }
