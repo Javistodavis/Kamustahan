@@ -9,17 +9,18 @@ import { Label } from '@/components/ui/label';
 import { Heart } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import Link from 'next/link';
+import { useAuth } from '@/hooks/use-auth';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [role, setRole] = useState<'student' | 'counselor'>('student');
   const [selectedUser, setSelectedUser] = useState<string>('s1');
   const router = useRouter();
+  const { login } = useAuth();
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
     
-    // Demo login logic
     let name = '';
     let id = selectedUser;
 
@@ -32,14 +33,12 @@ export default function LoginPage() {
       else name = 'Counselor';
     }
 
-    localStorage.setItem('userRole', role);
-    localStorage.setItem('userName', name);
-    localStorage.setItem('userId', id);
+    login({ id, name, role });
     router.push(`/dashboard/${role}`);
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4">
+    <div className="min-h-[80vh] flex items-center justify-center p-4">
       <Card className="w-full max-w-md border-none shadow-2xl bg-white/80 backdrop-blur-md">
         <CardHeader className="space-y-1 flex flex-col items-center">
           <Link href="/">

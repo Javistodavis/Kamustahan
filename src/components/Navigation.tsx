@@ -5,31 +5,21 @@ import { usePathname, useRouter } from 'next/navigation';
 import { LayoutDashboard, Calendar, LogOut, CheckSquare, Wind, BookOpen, Beaker, Users, MessageSquareText, Brain, Clock, Heart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { useEffect, useState } from 'react';
+import { useAuth } from '@/hooks/use-auth';
 
 export function Navigation() {
   const pathname = usePathname();
   const router = useRouter();
-  const [role, setRole] = useState<string | null>(null);
-  const [mounted, setMounted] = useState(false);
+  const { user, logout, isLoading } = useAuth();
 
-  useEffect(() => {
-    setMounted(true);
-    // Sync role from localStorage on every path change
-    const storedRole = localStorage.getItem('userRole');
-    setRole(storedRole);
-  }, [pathname]);
-
-  const handleLogout = () => {
-    localStorage.clear();
-    setRole(null);
-    router.push('/');
-  };
-
-  // Prevent hydration mismatch and hide if not authenticated
-  if (!mounted || !role) {
+  if (isLoading || !user) {
     return null;
   }
+
+  const handleLogout = () => {
+    logout();
+    router.push('/');
+  };
 
   const studentItems = [
     { name: 'Dashboard', href: `/dashboard/student`, icon: LayoutDashboard },
@@ -49,12 +39,12 @@ export function Navigation() {
     { name: 'Appointments', href: '/appointments', icon: Calendar },
   ];
 
-  const navItems = role === 'student' ? studentItems : counselorItems;
+  const navItems = user.role === 'student' ? studentItems : counselorItems;
 
   return (
     <>
-      {/* Desktop Sidebar - Persistent on md screens and above */}
-      <aside className="w-64 hidden md:flex flex-col border-r bg-card h-screen sticky top-0 shrink-0">
+      {/* Desktop Sidebar */}
+      <aside className="w-64 hidden md:flex flex-col border-r bg-card h-screen sticky top-0 shrink-0 z-40">
         <div className="p-6">
           <Link className="flex items-center gap-2" href="/">
             <Heart className="h-6 w-6 text-primary fill-primary" />
@@ -77,7 +67,7 @@ export function Navigation() {
             </Link>
           ))}
         </nav>
-        <div className="p-4 border-t">
+        <div className="p-4 border-t mt-auto">
           <Button 
             variant="ghost" 
             className="w-full justify-start gap-3 text-destructive hover:bg-destructive/10"
@@ -89,8 +79,8 @@ export function Navigation() {
         </div>
       </aside>
 
-      {/* Mobile Bottom Navbar - Anchored for small screens */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-card/90 backdrop-blur-md border-t flex justify-around items-center h-16 px-2">
+      {/* Mobile Bottom Navbar */}
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-card/95 backdrop-blur-md border-t flex justify-around items-center h-16 px-2 shadow-2xl">
         {navItems.slice(0, 5).map((item) => (
           <Link key={item.name} href={item.href} className="flex flex-col items-center justify-center flex-1 h-full min-w-0">
             <div className={cn(
@@ -100,7 +90,7 @@ export function Navigation() {
               <item.icon className="h-5 w-5" />
             </div>
             <span className={cn(
-              "text-[10px] font-medium mt-0.5 truncate w-full text-center",
+              "text-[10px] font-medium mt-0.5 truncate w-full text-center px-1",
               pathname === item.href ? "text-primary" : "text-muted-foreground"
             )}>
               {item.name}
