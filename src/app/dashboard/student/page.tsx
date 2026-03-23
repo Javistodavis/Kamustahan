@@ -1,11 +1,10 @@
-
 "use client"
 
 import { useEffect, useState } from 'react';
 import { db, CheckIn, Goal, Experiment, Appointment } from '@/lib/db';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Sparkles, Calendar, MessageSquare, Plus, CheckCircle2, TrendingUp, Zap, Brain, Globe, Beaker, Heart, Clock } from 'lucide-react';
+import { Sparkles, Calendar, MessageSquare, Plus, CheckCircle2, TrendingUp, Zap, Brain, Globe, Beaker, Heart, Clock, ArrowRight, MessageSquareText } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { format } from 'date-fns';
@@ -44,7 +43,7 @@ export default function StudentDashboard() {
   };
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
+    <div className="space-y-8 animate-in fade-in duration-500 pb-12">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-1">
           <h1 className="text-3xl font-bold text-secondary">Kumusta, {userName}!</h1>
@@ -282,6 +281,22 @@ export default function StudentDashboard() {
           </Link>
         </Card>
       </div>
+
+      {/* AI Chat Support Quick Access - Positioned below the Educational Hub section */}
+      <Card className="shadow-md border-primary/20 bg-primary/5 hover:bg-primary/10 transition-colors mt-6">
+        <Link href="/chat" className="p-6 flex items-center justify-between group">
+          <div className="flex items-center gap-4">
+            <div className="p-3 bg-primary/20 rounded-full text-primary group-hover:scale-110 transition-transform">
+              <MessageSquareText className="h-6 w-6" />
+            </div>
+            <div>
+              <h3 className="font-bold text-secondary text-lg">AI Chat Support</h3>
+              <p className="text-sm text-muted-foreground">Reflect on your shared problems and check your schedule with AI.</p>
+            </div>
+          </div>
+          <ArrowRight className="h-5 w-5 text-primary opacity-0 group-hover:opacity-100 transition-opacity" />
+        </Link>
+      </Card>
     </div>
   );
 }

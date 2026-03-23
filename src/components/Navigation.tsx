@@ -25,11 +25,11 @@ export function Navigation() {
     { name: 'Dashboard', href: `/dashboard/${role}`, icon: LayoutDashboard },
     ...(role === 'student' ? [
       { name: 'Check-in', href: '/check-in', icon: CheckSquare },
-      { name: 'AI Chat', href: '/chat', icon: MessageSquareText },
       { name: 'Coping Tools', href: '/tools', icon: Wind },
       { name: 'Experiments', href: '/experiments', icon: Beaker },
       { name: 'Relationships', href: '/relationships', icon: Users },
       { name: 'Education', href: '/education', icon: BookOpen },
+      { name: 'AI Chat', href: '/chat', icon: MessageSquareText },
     ] : []),
     ...(role === 'counselor' ? [
       { name: 'Availability', href: '/dashboard/counselor/availability', icon: Clock },
