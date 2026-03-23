@@ -2,17 +2,36 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { LayoutDashboard, Calendar, LogOut, CheckSquare, Wind, BookOpen, Beaker, Users, MessageSquareText, Brain, Clock, Heart } from 'lucide-react';
+import { 
+  LayoutDashboard, 
+  Calendar, 
+  LogOut, 
+  CheckSquare, 
+  Wind, 
+  BookOpen, 
+  Beaker, 
+  Users, 
+  MessageSquareText, 
+  Brain, 
+  Clock, 
+  Heart 
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/use-auth';
+import { useEffect, useState } from 'react';
 
 export function Navigation() {
   const pathname = usePathname();
   const router = useRouter();
   const { user, logout, isLoading } = useAuth();
+  const [mounted, setMounted] = useState(false);
 
-  if (isLoading || !user) {
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted || isLoading || !user) {
     return null;
   }
 
@@ -44,7 +63,7 @@ export function Navigation() {
   return (
     <>
       {/* Desktop Sidebar */}
-      <aside className="w-64 hidden md:flex flex-col border-r bg-card h-screen sticky top-0 shrink-0 z-40">
+      <aside className="w-64 hidden md:flex flex-col border-r bg-card h-screen sticky top-0 shrink-0 z-40 overflow-hidden">
         <div className="p-6">
           <Link className="flex items-center gap-2" href="/">
             <Heart className="h-6 w-6 text-primary fill-primary" />

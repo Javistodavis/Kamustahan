@@ -22,9 +22,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    // Check session storage for existing session
     const storedUser = sessionStorage.getItem('authUser');
     if (storedUser) {
-      setUser(JSON.parse(storedUser));
+      try {
+        setUser(JSON.parse(storedUser));
+      } catch (e) {
+        console.error("Failed to parse auth user", e);
+        sessionStorage.removeItem('authUser');
+      }
     }
     setIsLoading(false);
   }, []);
@@ -32,7 +38,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const login = (userData: User) => {
     setUser(userData);
     sessionStorage.setItem('authUser', JSON.stringify(userData));
-    // Also keep localStorage for backward compatibility with existing components for now
+    // Compatibility with legacy local storage used in some DB mocks
     localStorage.setItem('userId', userData.id);
     localStorage.setItem('userName', userData.name);
     localStorage.setItem('userRole', userData.role);

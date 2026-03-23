@@ -10,20 +10,20 @@ export default function Home() {
 
   return (
     <div className="flex flex-col min-h-screen">
-      <header className="px-4 lg:px-6 h-16 flex items-center border-b bg-card w-full sticky top-0 z-50">
+      <header className="px-4 lg:px-6 h-16 flex items-center border-b bg-card w-full sticky top-0 z-50 shadow-sm">
         <Link className="flex items-center justify-center gap-2" href="/">
           <Heart className="h-6 w-6 text-primary fill-primary" />
           <span className="font-headline font-bold text-xl tracking-tight text-secondary">Kamustahan</span>
         </Link>
         <nav className="ml-auto flex gap-4 sm:gap-6 items-center">
-          <Link className="text-sm font-medium hover:text-primary transition-colors" href="#features">
+          <Link className="text-sm font-medium hover:text-primary transition-colors hidden sm:block" href="#features">
             Features
           </Link>
           <Link href="/login">
             <Button variant="ghost" className="text-sm font-medium">Log In</Button>
           </Link>
           <Link href="/register">
-            <Button className="text-sm font-medium">Sign Up</Button>
+            <Button className="text-sm font-medium shadow-md">Sign Up</Button>
           </Link>
         </nav>
       </header>
@@ -42,7 +42,7 @@ export default function Home() {
                 </div>
                 <div className="flex flex-col gap-2 min-[400px]:flex-row">
                   <Link href="/register">
-                    <Button size="lg" className="px-8 text-lg bg-primary hover:bg-primary/90">
+                    <Button size="lg" className="px-8 text-lg bg-primary hover:bg-primary/90 shadow-xl">
                       Get Started
                     </Button>
                   </Link>
@@ -79,23 +79,29 @@ export default function Home() {
               </div>
             </div>
             <div className="mx-auto grid max-w-5xl items-center gap-6 py-12 lg:grid-cols-3">
-              <Card className="border-none shadow-md bg-white/50 backdrop-blur-sm">
+              <Card className="border-none shadow-lg bg-white/50 backdrop-blur-sm hover:scale-105 transition-transform">
                 <CardContent className="p-6 flex flex-col items-center text-center space-y-4">
-                  <Heart className="h-12 w-12 text-primary" />
+                  <div className="p-3 bg-primary/20 rounded-full">
+                    <Heart className="h-8 w-8 text-primary" />
+                  </div>
                   <h3 className="text-xl font-bold text-secondary">Mood Check-ins</h3>
                   <p className="text-sm text-muted-foreground">Quick, daily check-ins to track your mental well-being and get instant AI reflections.</p>
                 </CardContent>
               </Card>
-              <Card className="border-none shadow-md bg-white/50 backdrop-blur-sm">
+              <Card className="border-none shadow-lg bg-white/50 backdrop-blur-sm hover:scale-105 transition-transform">
                 <CardContent className="p-6 flex flex-col items-center text-center space-y-4">
-                  <Sparkles className="h-12 w-12 text-primary" />
+                  <div className="p-3 bg-primary/20 rounded-full">
+                    <Sparkles className="h-8 w-8 text-primary" />
+                  </div>
                   <h3 className="text-xl font-bold text-secondary">AI Insights</h3>
                   <p className="text-sm text-muted-foreground">Personalized support using advanced AI to provide empathetic guidance based on your feelings.</p>
                 </CardContent>
               </Card>
-              <Card className="border-none shadow-md bg-white/50 backdrop-blur-sm">
+              <Card className="border-none shadow-lg bg-white/50 backdrop-blur-sm hover:scale-105 transition-transform">
                 <CardContent className="p-6 flex flex-col items-center text-center space-y-4">
-                  <ShieldCheck className="h-12 w-12 text-primary" />
+                  <div className="p-3 bg-primary/20 rounded-full">
+                    <ShieldCheck className="h-8 w-8 text-primary" />
+                  </div>
                   <h3 className="text-xl font-bold text-secondary">Secure & Private</h3>
                   <p className="text-sm text-muted-foreground">Your data is stored securely and only accessible by authorized school counselors.</p>
                 </CardContent>
@@ -104,7 +110,7 @@ export default function Home() {
           </div>
         </section>
       </main>
-      <footer className="flex flex-col gap-2 sm:flex-row py-6 w-full shrink-0 items-center px-4 md:px-6 border-t bg-card">
+      <footer className="flex flex-col gap-2 sm:flex-row py-8 w-full shrink-0 items-center px-4 md:px-6 border-t bg-card">
         <p className="text-xs text-muted-foreground">© 2024 Kamustahan. All rights reserved.</p>
         <nav className="sm:ml-auto flex gap-4 sm:gap-6">
           <Link className="text-xs hover:underline underline-offset-4" href="#">

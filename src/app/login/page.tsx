@@ -1,12 +1,12 @@
 "use client"
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
-import { Heart } from 'lucide-react';
+import { Heart, Loader2 } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/use-auth';
@@ -15,11 +15,20 @@ export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [role, setRole] = useState<'student' | 'counselor'>('student');
   const [selectedUser, setSelectedUser] = useState<string>('s1');
+  const [isRedirecting, setIsRedirecting] = useState(false);
   const router = useRouter();
-  const { login } = useAuth();
+  const { login, user, isLoading } = useAuth();
 
-  const handleLogin = (e: React.FormEvent) => {
+  // Redirect if already logged in
+  useEffect(() => {
+    if (!isLoading && user) {
+      router.push(`/dashboard/${user.role}`);
+    }
+  }, [user, isLoading, router]);
+
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    setIsRedirecting(true);
     
     let name = '';
     let id = selectedUser;
@@ -37,16 +46,24 @@ export default function LoginPage() {
     router.push(`/dashboard/${role}`);
   };
 
+  if (isLoading || isRedirecting) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-[80vh] flex items-center justify-center p-6 md:p-12">
-      <Card className="w-full max-w-md border-none shadow-2xl bg-white/80 backdrop-blur-md">
+    <div className="min-h-screen flex items-center justify-center p-6 bg-muted/20">
+      <Card className="w-full max-w-md border-none shadow-2xl bg-white/90 backdrop-blur-md">
         <CardHeader className="space-y-1 flex flex-col items-center">
           <Link href="/">
             <Heart className="h-12 w-12 text-primary fill-primary mb-4" />
           </Link>
           <CardTitle className="text-2xl font-bold text-secondary">Welcome Back</CardTitle>
           <CardDescription>
-            Select your account to sign in to Kamustahan
+            Sign in to your Kamustahan account
           </CardDescription>
         </CardHeader>
         <form onSubmit={handleLogin}>
@@ -101,7 +118,7 @@ export default function LoginPage() {
             </div>
           </CardContent>
           <CardFooter className="flex flex-col gap-4">
-            <Button type="submit" className="w-full">Sign In</Button>
+            <Button type="submit" className="w-full py-6 text-lg">Sign In</Button>
             <p className="text-sm text-center text-muted-foreground">
               Don't have an account? <Link href="/register" className="text-primary hover:underline">Register</Link>
             </p>
