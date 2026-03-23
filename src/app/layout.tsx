@@ -1,5 +1,6 @@
 import type {Metadata} from 'next';
 import './globals.css';
+import { Navigation } from '@/components/Navigation';
 
 export const metadata: Metadata = {
   title: 'Kamustahan - Student Well-being App',
@@ -18,7 +19,14 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
       </head>
-      <body className="font-body antialiased selection:bg-primary/30">{children}</body>
+      <body className="font-body antialiased selection:bg-primary/30 bg-background">
+        <div className="flex flex-col lg:flex-row min-h-screen">
+          <Navigation />
+          <main className="flex-1 pb-20 lg:pb-0">
+            {children}
+          </main>
+        </div>
+      </body>
     </html>
   );
 }
