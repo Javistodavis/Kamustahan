@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Heart, LayoutDashboard, Calendar, LogOut, CheckSquare, Clock, Wind, BookOpen, Beaker, Users, MessageSquareText, Brain, Home, LogIn, UserPlus } from 'lucide-react';
+import { LayoutDashboard, Calendar, LogOut, CheckSquare, Wind, BookOpen, Beaker, Users, MessageSquareText, Brain, Clock, Heart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useEffect, useState } from 'react';
@@ -15,7 +15,7 @@ export function Navigation() {
   useEffect(() => {
     // Sync role from localStorage
     setRole(localStorage.getItem('userRole'));
-  }, [pathname]); // Re-check on navigation in case login/logout happened
+  }, [pathname]);
 
   const handleLogout = () => {
     localStorage.clear();
@@ -23,11 +23,10 @@ export function Navigation() {
     router.push('/');
   };
 
-  const guestItems = [
-    { name: 'Home', href: '/', icon: Home },
-    { name: 'Log In', href: '/login', icon: LogIn },
-    { name: 'Sign Up', href: '/register', icon: UserPlus },
-  ];
+  // If the user is not logged in, do not show any navigation shell (sidebar or bottom nav)
+  if (!role) {
+    return null;
+  }
 
   const studentItems = [
     { name: 'Dashboard', href: `/dashboard/student`, icon: LayoutDashboard },
@@ -47,14 +46,11 @@ export function Navigation() {
     { name: 'Appointments', href: '/appointments', icon: Calendar },
   ];
 
-  const navItems = !role ? guestItems : (role === 'student' ? studentItems : counselorItems);
+  const navItems = role === 'student' ? studentItems : counselorItems;
 
-  // Responsive logic: 
-  // Desktop Sidebar is always flex on lg screens.
-  // Mobile Nav is hidden on lg screens.
   return (
     <>
-      {/* Desktop Sidebar - Always accessible on desktop */}
+      {/* Desktop Sidebar - Persistent on large screens for authenticated users */}
       <aside className="w-64 hidden lg:flex flex-col border-r bg-card h-screen sticky top-0 shrink-0">
         <div className="p-6">
           <Link className="flex items-center gap-2" href="/">
@@ -78,21 +74,19 @@ export function Navigation() {
             </Link>
           ))}
         </nav>
-        {role && (
-          <div className="p-4 border-t">
-            <Button 
-              variant="ghost" 
-              className="w-full justify-start gap-3 text-destructive hover:bg-destructive/10"
-              onClick={handleLogout}
-            >
-              <LogOut className="h-5 w-5" />
-              Log Out
-            </Button>
-          </div>
-        )}
+        <div className="p-4 border-t">
+          <Button 
+            variant="ghost" 
+            className="w-full justify-start gap-3 text-destructive hover:bg-destructive/10"
+            onClick={handleLogout}
+          >
+            <LogOut className="h-5 w-5" />
+            Log Out
+          </Button>
+        </div>
       </aside>
 
-      {/* Mobile Bottom Navbar - Only shows on mobile view */}
+      {/* Mobile Bottom Navbar - Anchored for small screens for authenticated users */}
       <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-card/90 backdrop-blur-md border-t flex justify-around items-center h-16 px-2">
         {navItems.slice(0, 5).map((item) => (
           <Link key={item.name} href={item.href} className="flex flex-col items-center justify-center flex-1 h-full min-w-0">
