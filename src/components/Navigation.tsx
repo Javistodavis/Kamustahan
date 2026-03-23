@@ -11,11 +11,11 @@ export function Navigation() {
   const pathname = usePathname();
   const router = useRouter();
   const [role, setRole] = useState<string | null>(null);
-  const [isMounted, setIsMounted] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setIsMounted(true);
-    // Sync role from localStorage
+    setMounted(true);
+    // Sync role from localStorage on every path change
     const storedRole = localStorage.getItem('userRole');
     setRole(storedRole);
   }, [pathname]);
@@ -26,11 +26,8 @@ export function Navigation() {
     router.push('/');
   };
 
-  // Avoid hydration mismatch by waiting for mount
-  if (!isMounted) return null;
-
-  // If the user is not logged in (no role found), do not show any navigation shell (sidebar or bottom nav)
-  if (!role) {
+  // Prevent hydration mismatch and hide if not authenticated
+  if (!mounted || !role) {
     return null;
   }
 
@@ -56,7 +53,7 @@ export function Navigation() {
 
   return (
     <>
-      {/* Desktop Sidebar - Persistent on medium (md) screens and above */}
+      {/* Desktop Sidebar - Persistent on md screens and above */}
       <aside className="w-64 hidden md:flex flex-col border-r bg-card h-screen sticky top-0 shrink-0">
         <div className="p-6">
           <Link className="flex items-center gap-2" href="/">
@@ -92,7 +89,7 @@ export function Navigation() {
         </div>
       </aside>
 
-      {/* Mobile Bottom Navbar - Anchored for small screens (< 768px) */}
+      {/* Mobile Bottom Navbar - Anchored for small screens */}
       <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-card/90 backdrop-blur-md border-t flex justify-around items-center h-16 px-2">
         {navItems.slice(0, 5).map((item) => (
           <Link key={item.name} href={item.href} className="flex flex-col items-center justify-center flex-1 h-full min-w-0">
