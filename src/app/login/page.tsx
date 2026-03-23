@@ -7,19 +7,34 @@ import { Input } from '@/components/ui/input';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Heart } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import Link from 'next/link';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [role, setRole] = useState<'student' | 'counselor'>('student');
+  const [selectedUser, setSelectedUser] = useState<string>('s1');
   const router = useRouter();
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    // In a real app, we'd verify auth here. For demo, we just set a cookie or state.
+    
+    // Demo login logic
+    let name = '';
+    let id = selectedUser;
+
+    if (role === 'student') {
+      name = 'Juan Dela Cruz';
+      id = 's1';
+    } else {
+      if (selectedUser === 'c1') name = 'Dr. Maria Clara';
+      else if (selectedUser === 'c2') name = 'Dr. Aris Rodriguez';
+      else name = 'Counselor';
+    }
+
     localStorage.setItem('userRole', role);
-    localStorage.setItem('userName', role === 'student' ? 'Juan Dela Cruz' : 'Dr. Maria Clara');
-    localStorage.setItem('userId', role === 'student' ? 's1' : 'c1');
+    localStorage.setItem('userName', name);
+    localStorage.setItem('userId', id);
     router.push(`/dashboard/${role}`);
   };
 
@@ -32,22 +47,11 @@ export default function LoginPage() {
           </Link>
           <CardTitle className="text-2xl font-bold text-secondary">Welcome Back</CardTitle>
           <CardDescription>
-            Enter your email to sign in to Kamustahan
+            Select your account to sign in to Kamustahan
           </CardDescription>
         </CardHeader>
         <form onSubmit={handleLogin}>
-          <CardContent className="grid gap-4">
-            <div className="grid gap-2">
-              <Label htmlFor="email">Email</Label>
-              <Input 
-                id="email" 
-                type="email" 
-                placeholder="m@example.com" 
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required 
-              />
-            </div>
+          <CardContent className="grid gap-6">
             <div className="grid gap-2">
               <Label>I am a...</Label>
               <div className="flex gap-4">
@@ -68,6 +72,33 @@ export default function LoginPage() {
                   Counselor
                 </Button>
               </div>
+            </div>
+
+            {role === 'counselor' && (
+              <div className="grid gap-2">
+                <Label>Select Counselor Account</Label>
+                <Select value={selectedUser} onValueChange={setSelectedUser}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Choose a counselor" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="c1">Dr. Maria Clara</SelectItem>
+                    <SelectItem value="c2">Dr. Aris Rodriguez</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+
+            <div className="grid gap-2">
+              <Label htmlFor="email">Email Address</Label>
+              <Input 
+                id="email" 
+                type="email" 
+                placeholder="m@example.com" 
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required 
+              />
             </div>
           </CardContent>
           <CardFooter className="flex flex-col gap-4">

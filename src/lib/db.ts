@@ -80,6 +80,7 @@ export interface RelationshipAnalysis {
 const USERS: User[] = [
   { id: 's1', name: 'Juan Dela Cruz', email: 'juan@example.com', role: 'student' },
   { id: 'c1', name: 'Dr. Maria Clara', email: 'maria@example.com', role: 'counselor' },
+  { id: 'c2', name: 'Dr. Aris Rodriguez', email: 'aris@example.com', role: 'counselor' },
 ];
 
 const CHECK_INS: CheckIn[] = [
@@ -107,6 +108,12 @@ const AVAILABILITY: Availability[] = [
     counselorId: 'c1',
     day: new Date().toISOString().split('T')[0],
     slots: ['09:00 AM', '10:30 AM', '01:30 PM', '03:00 PM']
+  },
+  {
+    id: 'a2',
+    counselorId: 'c2',
+    day: new Date().toISOString().split('T')[0],
+    slots: ['11:00 AM', '11:30 AM', '02:00 PM', '04:00 PM', '04:30 PM']
   }
 ];
 
@@ -126,6 +133,7 @@ const RELATIONSHIP_ANALYSES: RelationshipAnalysis[] = [];
 export const db = {
   getUsers: () => USERS,
   getUser: (id: string) => USERS.find(u => u.id === id),
+  getCounselors: () => USERS.filter(u => u.role === 'counselor'),
   getCheckIns: () => [...CHECK_INS].sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime()),
   getStudentCheckIns: (studentId: string) => CHECK_INS.filter(c => c.studentId === studentId).sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime()),
   addCheckIn: (checkIn: Omit<CheckIn, 'id'>) => {

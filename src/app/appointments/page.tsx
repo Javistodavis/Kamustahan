@@ -5,8 +5,9 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/com
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import { Badge } from '@/components/ui/badge';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Clock, User, CheckCircle2, CalendarDays } from 'lucide-react';
-import { db, Appointment } from '@/lib/db';
+import { db, Appointment, User as UserType } from '@/lib/db';
 import { format } from 'date-fns';
 import { Toaster } from '@/components/ui/toaster';
 import { toast } from '@/hooks/use-toast';
@@ -19,6 +20,8 @@ export default function AppointmentsPage() {
   const [myAppointments, setMyAppointments] = useState<Appointment[]>([]);
   const [role, setRole] = useState<string | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
+  const [counselors, setCounselors] = useState<UserType[]>([]);
+  const [selectedCounselorId, setSelectedCounselorId] = useState<string>('c1');
 
   useEffect(() => {
     const userRole = localStorage.getItem('userRole');
@@ -26,6 +29,9 @@ export default function AppointmentsPage() {
     setRole(userRole);
     setUserId(uId);
     
+    const allCounselors = db.getCounselors();
+    setCounselors(allCounselors);
+
     if (uId) {
       if (userRole === 'student') {
         setMyAppointments(db.getStudentAppointments(uId));
@@ -34,12 +40,12 @@ export default function AppointmentsPage() {
       }
     }
 
-    loadAvailableSlots(new Date());
-  }, []);
+    loadAvailableSlots(selectedCounselorId, new Date());
+  }, [selectedCounselorId]);
 
-  const loadAvailableSlots = (selectedDate: Date) => {
+  const loadAvailableSlots = (cId: string, selectedDate: Date) => {
     const dayStr = selectedDate.toISOString().split('T')[0];
-    const availability = db.getAvailability('c1').find(a => a.day === dayStr);
+    const availability = db.getAvailability(cId).find(a => a.day === dayStr);
     setAvailableSlots(availability?.slots || []);
     setSelectedSlot(null);
   };
@@ -47,18 +53,20 @@ export default function AppointmentsPage() {
   const handleDateSelect = (newDate: Date | undefined) => {
     setDate(newDate);
     if (newDate) {
-      loadAvailableSlots(newDate);
+      loadAvailableSlots(selectedCounselorId, newDate);
     }
   };
 
   const handleBook = () => {
     if (!date || !selectedSlot || !userId) return;
 
+    const counselor = db.getUser(selectedCounselorId);
+
     db.addAppointment({
       studentId: userId,
-      counselorId: 'c1',
+      counselorId: selectedCounselorId,
       studentName: localStorage.getItem('userName') || 'Student',
-      counselorName: 'Dr. Maria Clara',
+      counselorName: counselor?.name || 'Counselor',
       date: date.toISOString().split('T')[0],
       time: selectedSlot,
       status: 'pending'
@@ -79,6 +87,8 @@ export default function AppointmentsPage() {
     }
   };
 
+  const selectedCounselor = counselors.find(c => c.id === selectedCounselorId);
+
   if (booked) {
     return (
       <div className="flex items-center justify-center min-h-[60vh] animate-in zoom-in duration-500">
@@ -87,7 +97,7 @@ export default function AppointmentsPage() {
             <CheckCircle2 className="h-8 w-8 text-primary" />
           </div>
           <h2 className="text-2xl font-bold text-secondary">Appointment Requested!</h2>
-          <p className="text-muted-foreground">Your request for a session on {date?.toLocaleDateString()} at {selectedSlot} has been sent for approval.</p>
+          <p className="text-muted-foreground">Your request for a session with {selectedCounselor?.name} on {date?.toLocaleDateString()} at {selectedSlot} has been sent for approval.</p>
           <Button className="w-full" onClick={() => setBooked(false)}>Done</Button>
         </Card>
       </div>
@@ -107,15 +117,30 @@ export default function AppointmentsPage() {
           <Card className="shadow-md">
             <CardHeader>
               <CardTitle>Schedule a Session</CardTitle>
-              <CardDescription>Select a date and time to see your counselor.</CardDescription>
+              <CardDescription>Select a counselor and date to see availability.</CardDescription>
             </CardHeader>
-            <CardContent className="flex flex-col items-center">
+            <CardContent className="flex flex-col items-center gap-6">
+              <div className="w-full space-y-2">
+                <label className="text-sm font-semibold text-secondary">Choose Counselor</label>
+                <Select value={selectedCounselorId} onValueChange={setSelectedCounselorId}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select a counselor" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {counselors.map(c => (
+                      <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
               <Calendar
                 mode="single"
                 selected={date}
                 onSelect={handleDateSelect}
-                className="rounded-md border shadow-sm mb-6"
+                className="rounded-md border shadow-sm"
               />
+
               <div className="w-full space-y-4">
                 <span className="text-sm font-semibold">Available Time Slots for {date?.toLocaleDateString()}</span>
                 {availableSlots.length > 0 ? (
@@ -134,7 +159,7 @@ export default function AppointmentsPage() {
                   </div>
                 ) : (
                   <div className="text-center py-4 text-sm text-muted-foreground bg-muted/30 rounded-lg">
-                    No available slots for this date.
+                    No available slots for this date or counselor.
                   </div>
                 )}
                 <Button 
@@ -151,19 +176,19 @@ export default function AppointmentsPage() {
         )}
 
         <div className="space-y-6 lg:col-span-1">
-          {role === 'student' && (
+          {role === 'student' && selectedCounselor && (
             <Card className="shadow-md">
               <CardHeader>
-                <CardTitle className="text-lg">Your Assigned Counselor</CardTitle>
+                <CardTitle className="text-lg">About Your Selection</CardTitle>
               </CardHeader>
               <CardContent className="flex items-center gap-4">
                 <div className="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center text-primary">
                   <User className="h-8 w-8" />
                 </div>
                 <div>
-                  <p className="font-bold text-secondary text-lg">Dr. Maria Clara</p>
+                  <p className="font-bold text-secondary text-lg">{selectedCounselor.name}</p>
                   <p className="text-sm text-muted-foreground">Guidance Counselor</p>
-                  <Badge className="mt-1 bg-primary/20 text-primary border-none">Available</Badge>
+                  <Badge className="mt-1 bg-primary/20 text-primary border-none">Available for sessions</Badge>
                 </div>
               </CardContent>
             </Card>
