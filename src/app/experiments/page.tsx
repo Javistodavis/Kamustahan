@@ -42,7 +42,7 @@ export default function ExperimentsPage() {
   };
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500 pb-20">
+    <div className="space-y-8 animate-in fade-in duration-500 pb-20 p-6 md:p-12 lg:p-16">
       <Toaster />
       <div className="space-y-1">
         <h1 className="text-3xl font-bold text-secondary flex items-center gap-3">

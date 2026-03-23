@@ -19,7 +19,7 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4">
+    <div className="min-h-screen flex items-center justify-center p-6 md:p-12">
       <Card className="w-full max-w-md border-none shadow-2xl bg-white/80 backdrop-blur-md">
         <CardHeader className="space-y-1 flex flex-col items-center">
           <Link href="/">

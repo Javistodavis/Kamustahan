@@ -61,13 +61,13 @@ export default function ChatPage() {
   };
 
   return (
-    <div className="flex flex-col h-full w-full animate-in fade-in duration-500">
+    <div className="flex flex-col h-full w-full animate-in fade-in duration-500 p-6 md:p-12 lg:p-16">
       <div className="mb-4 space-y-1">
         <h1 className="text-2xl md:text-3xl font-bold text-secondary flex items-center gap-3">
           <MessageSquareText className="h-6 w-6 md:h-8 md:w-8 text-primary" /> AI Chat Support
         </h1>
         <p className="text-xs md:text-sm text-muted-foreground italic flex items-center gap-2">
-          <Info className="h-3 w-3 md:h-4 md:w-4" /> 
+          <span className="shrink-0"><Info className="h-3 w-3 md:h-4 md:w-4" /></span>
           Guided support based on your check-ins and schedule. Not clinical therapy.
         </p>
       </div>
@@ -77,7 +77,7 @@ export default function ChatPage() {
           <ScrollArea className="h-full p-4 md:p-6" ref={scrollRef}>
             <div className="space-y-6 pb-4">
               {messages.length === 0 && (
-                <div className="flex flex-col items-center justify-center h-[200px] md:h-[300px] text-center space-y-4 opacity-50">
+                <div className="flex flex-col items-center justify-center h-[300px] text-center space-y-4 opacity-50">
                   <div className="p-3 md:p-4 bg-primary/20 rounded-full">
                     <Sparkles className="h-8 w-8 md:h-10 md:w-10 text-primary" />
                   </div>

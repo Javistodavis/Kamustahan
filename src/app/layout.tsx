@@ -24,7 +24,7 @@ export default function RootLayout({
         <AuthProvider>
           <div className="flex flex-col md:flex-row min-h-screen w-full relative">
             <Navigation />
-            <main className="flex-1 w-full min-h-screen p-6 md:p-12 lg:p-16 pb-32 md:pb-16 overflow-y-auto">
+            <main className="flex-1 w-full min-h-screen overflow-y-auto">
               {children}
             </main>
           </div>

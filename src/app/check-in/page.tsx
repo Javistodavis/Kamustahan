@@ -77,7 +77,7 @@ export default function CheckInPage() {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-full">
+    <div className="flex items-center justify-center min-h-full p-6 md:p-12 lg:p-16">
       <div className="w-full space-y-8">
         {step < 4 && (
           <div className="flex justify-between items-center mb-8">

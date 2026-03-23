@@ -91,7 +91,7 @@ export default function AppointmentsPage() {
 
   if (booked) {
     return (
-      <div className="flex items-center justify-center min-h-[60vh] animate-in zoom-in duration-500">
+      <div className="flex items-center justify-center min-h-[60vh] animate-in zoom-in duration-500 p-6">
         <Card className="max-w-md w-full text-center p-8 space-y-4">
           <div className="bg-primary/20 w-16 h-16 rounded-full flex items-center justify-center mx-auto">
             <CheckCircle2 className="h-8 w-8 text-primary" />
@@ -105,7 +105,7 @@ export default function AppointmentsPage() {
   }
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
+    <div className="space-y-8 animate-in fade-in duration-500 p-6 md:p-12 lg:p-16">
       <Toaster />
       <div className="space-y-1">
         <h1 className="text-3xl font-bold text-secondary">Appointments</h1>
