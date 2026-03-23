@@ -22,7 +22,7 @@ export default function RootLayout({
       <body className="font-body antialiased selection:bg-primary/30 bg-background">
         <div className="flex flex-col lg:flex-row min-h-screen">
           <Navigation />
-          <main className="flex-1 pb-20 lg:pb-0">
+          <main className="flex-1 p-4 md:p-8 lg:p-10 pb-20 lg:pb-10 overflow-y-auto">
             {children}
           </main>
         </div>

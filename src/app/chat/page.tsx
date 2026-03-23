@@ -61,7 +61,7 @@ export default function ChatPage() {
   };
 
   return (
-    <div className="flex flex-col h-[calc(100vh-10rem)] lg:h-[calc(100vh-4rem)] max-w-4xl mx-auto p-4 animate-in fade-in duration-500">
+    <div className="flex flex-col h-full w-full animate-in fade-in duration-500">
       <div className="mb-4 space-y-1">
         <h1 className="text-2xl md:text-3xl font-bold text-secondary flex items-center gap-3">
           <MessageSquareText className="h-6 w-6 md:h-8 md:w-8 text-primary" /> AI Chat Support
