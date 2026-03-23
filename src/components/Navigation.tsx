@@ -56,8 +56,8 @@ export function Navigation() {
 
   return (
     <>
-      {/* Desktop Sidebar - Persistent on large screens for authenticated users */}
-      <aside className="w-64 hidden lg:flex flex-col border-r bg-card h-screen sticky top-0 shrink-0">
+      {/* Desktop Sidebar - Persistent on medium (md) screens and above */}
+      <aside className="w-64 hidden md:flex flex-col border-r bg-card h-screen sticky top-0 shrink-0">
         <div className="p-6">
           <Link className="flex items-center gap-2" href="/">
             <Heart className="h-6 w-6 text-primary fill-primary" />
@@ -92,8 +92,8 @@ export function Navigation() {
         </div>
       </aside>
 
-      {/* Mobile Bottom Navbar - Anchored for small screens for authenticated users */}
-      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-card/90 backdrop-blur-md border-t flex justify-around items-center h-16 px-2">
+      {/* Mobile Bottom Navbar - Anchored for small screens (< 768px) */}
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-card/90 backdrop-blur-md border-t flex justify-around items-center h-16 px-2">
         {navItems.slice(0, 5).map((item) => (
           <Link key={item.name} href={item.href} className="flex flex-col items-center justify-center flex-1 h-full min-w-0">
             <div className={cn(
