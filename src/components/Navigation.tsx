@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Heart, LayoutDashboard, Calendar, LogOut, CheckSquare, Clock, Wind, BookOpen, Beaker, Users, MessageSquareText } from 'lucide-react';
+import { Heart, LayoutDashboard, Calendar, LogOut, CheckSquare, Clock, Wind, BookOpen, Beaker, Users, MessageSquareText, Brain } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useEffect, useState } from 'react';
@@ -30,6 +30,7 @@ export function Navigation() {
       { name: 'Relationships', href: '/relationships', icon: Users },
       { name: 'Education', href: '/education', icon: BookOpen },
       { name: 'AI Chat', href: '/chat', icon: MessageSquareText },
+      { name: 'Reframing', href: '/tools/cognitive-reframing', icon: Brain },
     ] : []),
     ...(role === 'counselor' ? [
       { name: 'Availability', href: '/dashboard/counselor/availability', icon: Clock },

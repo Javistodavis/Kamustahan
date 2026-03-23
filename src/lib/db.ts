@@ -76,6 +76,16 @@ export interface RelationshipAnalysis {
   };
 }
 
+export interface CognitiveReframing {
+  id: string;
+  studentId: string;
+  timestamp: Date;
+  originalThought: string;
+  distortionType: string;
+  evidenceAgainst: string;
+  balancedThought: string;
+}
+
 // In-memory mock storage
 const USERS: User[] = [
   { id: 's1', name: 'Juan Dela Cruz', email: 'juan@example.com', role: 'student' },
@@ -129,6 +139,7 @@ const EXPERIMENTS: Experiment[] = [
 ];
 
 const RELATIONSHIP_ANALYSES: RelationshipAnalysis[] = [];
+const COGNITIVE_REFRAMINGS: CognitiveReframing[] = [];
 
 export const db = {
   getUsers: () => USERS,
@@ -184,6 +195,12 @@ export const db = {
     return newAnalysis;
   },
   getRelationshipAnalyses: (studentId: string) => RELATIONSHIP_ANALYSES.filter(r => r.studentId === studentId).sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime()),
+  addCognitiveReframing: (reframing: Omit<CognitiveReframing, 'id'>) => {
+    const newReframing = { ...reframing, id: Math.random().toString(36).substr(2, 9) };
+    COGNITIVE_REFRAMINGS.push(newReframing as CognitiveReframing);
+    return newReframing;
+  },
+  getCognitiveReframings: (studentId: string) => COGNITIVE_REFRAMINGS.filter(r => r.studentId === studentId).sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime()),
   getPrioritizedStudents: () => {
     const studentMap: Record<string, { name: string, count: number, maxUrgency: number, latestCheckIn: CheckIn }> = {};
     
