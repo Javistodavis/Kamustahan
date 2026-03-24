@@ -36,7 +36,17 @@ export type GenerateStudentInsightsOutput = z.infer<typeof GenerateStudentInsigh
 export async function generateStudentInsights(
   input: GenerateStudentInsightsInput
 ): Promise<GenerateStudentInsightsOutput> {
-  return generateStudentInsightsFlow(input);
+  try {
+    return await generateStudentInsightsFlow(input);
+  } catch (error) {
+    console.error("Generate Insights Flow Error:", error);
+    return {
+      reflection: "We're here for you. Although AI analysis is currently unavailable, your counselor will review your check-in soon.",
+      biologicalFactors: "Consider checking your sleep and nutrition patterns today.",
+      cognitivePatterns: "Notice any recurring thoughts that might be affecting your mood.",
+      environmentalTriggers: "Reflect on how your current environment is impacting your well-being."
+    };
+  }
 }
 
 const prompt = ai.definePrompt({

@@ -30,7 +30,14 @@ const ChatSupportOutputSchema = z.object({
 });
 
 export async function chatSupport(input: ChatSupportInput) {
-  return chatSupportFlow(input);
+  try {
+    return await chatSupportFlow(input);
+  } catch (error: any) {
+    console.error("Chat Support Flow Error (check your API key):", error);
+    return { 
+      response: "I'm currently in 'offline' mode because a valid Gemini API key hasn't been configured yet. Please add a valid GOOGLE_GENAI_API_KEY to your .env file to enable my full AI capabilities." 
+    };
+  }
 }
 
 const chatSupportFlow = ai.defineFlow(

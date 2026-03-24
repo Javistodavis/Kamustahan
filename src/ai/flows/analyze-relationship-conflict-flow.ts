@@ -25,7 +25,20 @@ export type AnalyzeRelationshipConflictOutput = z.infer<typeof AnalyzeRelationsh
 export async function analyzeRelationshipConflict(
   input: AnalyzeRelationshipConflictInput
 ): Promise<AnalyzeRelationshipConflictOutput> {
-  return analyzeRelationshipConflictFlow(input);
+  try {
+    return await analyzeRelationshipConflictFlow(input);
+  } catch (error) {
+    console.error("Analyze Conflict Flow Error:", error);
+    return {
+      whatWentWrong: "Communication is complex. We're currently having trouble analyzing this interaction automatically.",
+      communicationTips: [
+        "Try using 'I' statements to express your feelings.",
+        "Take a break if the conversation gets too heated.",
+        "Focus on active listening without interrupting."
+      ],
+      attachmentPerspective: "Conflicts often touch on our needs for connection and safety."
+    };
+  }
 }
 
 const prompt = ai.definePrompt({

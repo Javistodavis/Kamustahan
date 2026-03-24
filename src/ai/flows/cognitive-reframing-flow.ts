@@ -26,7 +26,17 @@ export type CognitiveReframingOutput = z.infer<typeof CognitiveReframingOutputSc
 export async function cognitiveReframing(
   input: CognitiveReframingInput
 ): Promise<CognitiveReframingOutput> {
-  return cognitiveReframingFlow(input);
+  try {
+    return await cognitiveReframingFlow(input);
+  } catch (error) {
+    console.error("Cognitive Reframing Flow Error:", error);
+    return {
+      distortionType: "General Negative Thought",
+      explanation: "Thoughts aren't always facts. Sometimes our mind jumps to conclusions.",
+      evidenceAgainst: "Look for times when things worked out better than you expected.",
+      balancedThought: "I am doing my best and taking things one step at a time."
+    };
+  }
 }
 
 const prompt = ai.definePrompt({
