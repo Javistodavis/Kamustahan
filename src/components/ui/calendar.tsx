@@ -49,35 +49,37 @@ function Calendar({
           const { goToMonth, nextMonth, previousMonth } = useDayPicker();
           return (
             <div className="flex items-center justify-between px-2 py-4 mb-4">
-              <Button 
-                variant="outline" 
-                size="icon" 
-                className="h-10 w-10 rounded-full border-primary/20 text-primary hover:bg-primary/10 transition-all shadow-sm" 
-                disabled={!previousMonth}
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  previousMonth && goToMonth(previousMonth);
-                }}
-              >
-                <ChevronLeft className="h-6 w-6" />
-              </Button>
               <div className="text-xl font-bold text-secondary tracking-tight">
                 {format(displayMonth, 'MMMM yyyy')}
               </div>
-              <Button 
-                variant="outline" 
-                size="icon" 
-                className="h-10 w-10 rounded-full border-primary/20 text-primary hover:bg-primary/10 transition-all shadow-sm" 
-                disabled={!nextMonth}
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  nextMonth && goToMonth(nextMonth);
-                }}
-              >
-                <ChevronRight className="h-6 w-6" />
-              </Button>
+              <div className="flex items-center gap-2">
+                <Button 
+                  variant="outline" 
+                  size="icon" 
+                  className="h-10 w-10 rounded-full border-primary/20 text-primary hover:bg-primary/10 transition-all shadow-sm" 
+                  disabled={!previousMonth}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    previousMonth && goToMonth(previousMonth);
+                  }}
+                >
+                  <ChevronLeft className="h-5 w-5" />
+                </Button>
+                <Button 
+                  variant="outline" 
+                  size="icon" 
+                  className="h-10 w-10 rounded-full border-primary/20 text-primary hover:bg-primary/10 transition-all shadow-sm" 
+                  disabled={!nextMonth}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    nextMonth && goToMonth(nextMonth);
+                  }}
+                >
+                  <ChevronRight className="h-5 w-5" />
+                </Button>
+              </div>
             </div>
           );
         }
