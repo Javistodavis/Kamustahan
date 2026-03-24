@@ -27,18 +27,18 @@ function Calendar({
         nav: "flex items-center",
         button_previous: cn(
           buttonVariants({ variant: "outline" }),
-          "h-9 w-9 bg-transparent p-0 opacity-70 hover:opacity-100 transition-all rounded-full border-primary/20 absolute left-0 z-10 flex items-center justify-center"
+          "h-10 w-10 bg-transparent p-0 opacity-70 hover:opacity-100 transition-all rounded-full border-primary/20 absolute left-0 z-20 flex items-center justify-center cursor-pointer"
         ),
         button_next: cn(
           buttonVariants({ variant: "outline" }),
-          "h-9 w-9 bg-transparent p-0 opacity-70 hover:opacity-100 transition-all rounded-full border-primary/20 absolute right-0 z-10 flex items-center justify-center"
+          "h-10 w-10 bg-transparent p-0 opacity-70 hover:opacity-100 transition-all rounded-full border-primary/20 absolute right-0 z-20 flex items-center justify-center cursor-pointer"
         ),
         month_grid: "w-full border-collapse",
         weekdays: "flex w-full mb-3",
         weekday:
           "text-muted-foreground rounded-md flex-1 font-bold text-[0.7rem] md:text-[0.8rem] uppercase tracking-widest text-center",
         week: "flex w-full mt-2",
-        day: "flex-1 aspect-square text-center text-sm p-0 relative focus-within:relative focus-within:z-20",
+        day: "flex-1 aspect-square text-center text-sm p-0 relative focus-within:relative focus-within:z-10",
         day_button: cn(
           buttonVariants({ variant: "ghost" }),
           "h-full w-full max-w-[48px] max-h-[48px] mx-auto p-0 font-medium aria-selected:opacity-100 hover:bg-primary/10 hover:text-primary transition-all duration-200 rounded-xl flex items-center justify-center"
@@ -55,9 +55,9 @@ function Calendar({
         ...classNames,
       }}
       components={{
-        Chevron: ({ ...props }) => {
-          if (props.orientation === 'left') return <ChevronLeft className="h-5 w-5" />;
-          return <ChevronRight className="h-5 w-5" />;
+        Chevron: ({ orientation }) => {
+          if (orientation === 'left') return <ChevronLeft className="h-6 w-6" />;
+          return <ChevronRight className="h-6 w-6" />;
         }
       }}
       {...props}

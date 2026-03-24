@@ -46,8 +46,8 @@ export default function AppointmentsPage() {
   };
 
   const handleDateSelect = (newDate: Date | undefined) => {
-    setDate(newDate);
     if (newDate) {
+      setDate(newDate);
       loadAvailableSlots(selectedCounselorId, newDate);
     }
   };
@@ -146,6 +146,7 @@ export default function AppointmentsPage() {
                     selected={date}
                     onSelect={handleDateSelect}
                     className="w-full"
+                    disabled={(date) => date < new Date(new Date().setHours(0,0,0,0))}
                   />
                 </div>
               </div>
