@@ -35,7 +35,9 @@ export default function AppointmentsPage() {
       }
     }
 
-    loadAvailableSlots(selectedCounselorId, new Date());
+    if (date) {
+      loadAvailableSlots(selectedCounselorId, date);
+    }
   }, [selectedCounselorId, user]);
 
   const loadAvailableSlots = (cId: string, selectedDate: Date) => {
@@ -199,7 +201,7 @@ export default function AppointmentsPage() {
             </CardContent>
           </Card>
         ) : (
-          <div className="flex flex-col items-center justify-center p-12 bg-muted/10 rounded-3xl border-2 border-dashed">
+          <div className="flex flex-col items-center justify-center p-12 bg-muted/10 rounded-3xl border-2 border-dashed h-full">
              <CalendarDays className="h-12 w-12 text-muted-foreground mb-4" />
              <h3 className="text-xl font-bold text-secondary">Student Self-Booking</h3>
              <p className="text-sm text-muted-foreground text-center mt-2 max-w-xs">

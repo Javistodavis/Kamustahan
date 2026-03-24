@@ -18,20 +18,20 @@ function Calendar({
   return (
     <DayPicker
       showOutsideDays={showOutsideDays}
-      className={cn("p-4 md:p-6 rounded-2xl border shadow-xl bg-white w-full max-w-full overflow-hidden", className)}
+      className={cn("p-4 md:p-6 rounded-2xl border shadow-xl bg-white w-full", className)}
       classNames={{
         months: "flex flex-col sm:flex-row space-y-4 sm:space-x-4 sm:space-y-0 w-full",
         month: "space-y-6 w-full",
-        month_caption: "flex justify-center pt-2 relative items-center mb-8",
-        caption_label: "text-lg font-bold text-secondary tracking-tight px-12",
-        nav: "flex items-center",
+        month_caption: "flex justify-center pt-2 relative items-center mb-6",
+        caption_label: "text-lg font-bold text-secondary tracking-tight",
+        nav: "flex items-center justify-between absolute inset-x-0 top-2 px-2 z-20 pointer-events-none",
         button_previous: cn(
           buttonVariants({ variant: "outline" }),
-          "h-10 w-10 bg-transparent p-0 opacity-70 hover:opacity-100 transition-all rounded-full border-primary/20 absolute left-2 z-20 flex items-center justify-center cursor-pointer shadow-sm hover:bg-primary/5"
+          "h-10 w-10 bg-white p-0 opacity-100 transition-all rounded-full border-primary/20 flex items-center justify-center cursor-pointer shadow-sm hover:bg-primary/10 hover:border-primary/50 pointer-events-auto"
         ),
         button_next: cn(
           buttonVariants({ variant: "outline" }),
-          "h-10 w-10 bg-transparent p-0 opacity-70 hover:opacity-100 transition-all rounded-full border-primary/20 absolute right-2 z-20 flex items-center justify-center cursor-pointer shadow-sm hover:bg-primary/5"
+          "h-10 w-10 bg-white p-0 opacity-100 transition-all rounded-full border-primary/20 flex items-center justify-center cursor-pointer shadow-sm hover:bg-primary/10 hover:border-primary/50 pointer-events-auto"
         ),
         month_grid: "w-full border-collapse",
         weekdays: "flex w-full mb-4",
@@ -56,8 +56,8 @@ function Calendar({
       }}
       components={{
         Chevron: ({ orientation }) => {
-          if (orientation === 'left') return <ChevronLeft className="h-6 w-6" />;
-          return <ChevronRight className="h-6 w-6" />;
+          if (orientation === 'left') return <ChevronLeft className="h-6 w-6 text-primary" />;
+          return <ChevronRight className="h-6 w-6 text-primary" />;
         }
       }}
       {...props}
