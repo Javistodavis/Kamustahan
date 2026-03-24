@@ -18,30 +18,30 @@ function Calendar({
   return (
     <DayPicker
       showOutsideDays={showOutsideDays}
-      className={cn("p-4 md:p-6 rounded-2xl border shadow-xl bg-white w-full max-w-full", className)}
+      className={cn("p-4 md:p-6 rounded-2xl border shadow-xl bg-white w-full", className)}
       classNames={{
         months: "flex flex-col sm:flex-row space-y-4 sm:space-x-4 sm:space-y-0 w-full",
         month: "space-y-6 w-full",
         month_caption: "flex justify-center pt-2 relative items-center mb-6",
         caption_label: "text-lg font-bold text-secondary tracking-tight",
-        nav: "flex items-center gap-1",
+        nav: "flex items-center",
         button_previous: cn(
           buttonVariants({ variant: "outline" }),
-          "h-9 w-9 bg-transparent p-0 opacity-70 hover:opacity-100 transition-all rounded-full border-primary/20 absolute left-0 z-10"
+          "h-9 w-9 bg-transparent p-0 opacity-70 hover:opacity-100 transition-all rounded-full border-primary/20 absolute left-0 z-10 flex items-center justify-center"
         ),
         button_next: cn(
           buttonVariants({ variant: "outline" }),
-          "h-9 w-9 bg-transparent p-0 opacity-70 hover:opacity-100 transition-all rounded-full border-primary/20 absolute right-0 z-10"
+          "h-9 w-9 bg-transparent p-0 opacity-70 hover:opacity-100 transition-all rounded-full border-primary/20 absolute right-0 z-10 flex items-center justify-center"
         ),
-        month_grid: "w-full border-collapse space-y-1",
+        month_grid: "w-full border-collapse",
         weekdays: "flex w-full mb-3",
         weekday:
           "text-muted-foreground rounded-md flex-1 font-bold text-[0.7rem] md:text-[0.8rem] uppercase tracking-widest text-center",
         week: "flex w-full mt-2",
-        day: "h-10 w-10 md:h-12 md:w-12 flex-1 text-center text-sm p-0 relative focus-within:relative focus-within:z-20",
+        day: "flex-1 aspect-square text-center text-sm p-0 relative focus-within:relative focus-within:z-20",
         day_button: cn(
           buttonVariants({ variant: "ghost" }),
-          "h-full w-full p-0 font-medium aria-selected:opacity-100 hover:bg-primary/10 hover:text-primary transition-all duration-200 rounded-xl flex items-center justify-center"
+          "h-full w-full max-w-[48px] max-h-[48px] mx-auto p-0 font-medium aria-selected:opacity-100 hover:bg-primary/10 hover:text-primary transition-all duration-200 rounded-xl flex items-center justify-center"
         ),
         selected:
           "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground font-bold shadow-lg scale-105",
