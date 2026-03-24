@@ -2,10 +2,11 @@
 
 import * as React from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
-import { DayPicker } from "react-day-picker"
+import { DayPicker, useDayPicker } from "react-day-picker"
+import { format } from "date-fns"
 
 import { cn } from "@/lib/utils"
-import { buttonVariants } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 
 export type CalendarProps = React.ComponentProps<typeof DayPicker>
 
@@ -22,17 +23,6 @@ function Calendar({
       classNames={{
         months: "flex flex-col sm:flex-row space-y-4 sm:space-x-4 sm:space-y-0 w-full",
         month: "space-y-6 w-full",
-        month_caption: "flex justify-center pt-2 relative items-center mb-8",
-        caption_label: "text-xl font-bold text-secondary tracking-tight",
-        nav: "flex items-center justify-between absolute inset-x-0 top-2 px-3 z-20",
-        button_previous: cn(
-          buttonVariants({ variant: "outline" }),
-          "h-10 w-10 bg-white p-0 opacity-100 transition-all rounded-full border-primary/20 flex items-center justify-center cursor-pointer shadow-sm hover:bg-primary/10 hover:border-primary/50"
-        ),
-        button_next: cn(
-          buttonVariants({ variant: "outline" }),
-          "h-10 w-10 bg-white p-0 opacity-100 transition-all rounded-full border-primary/20 flex items-center justify-center cursor-pointer shadow-sm hover:bg-primary/10 hover:border-primary/50"
-        ),
         month_grid: "w-full border-collapse",
         weekdays: "flex w-full mb-4",
         weekday:
@@ -55,9 +45,41 @@ function Calendar({
         ...classNames,
       }}
       components={{
-        Chevron: ({ orientation }) => {
-          if (orientation === 'left') return <ChevronLeft className="h-6 w-6 text-primary" />;
-          return <ChevronRight className="h-6 w-6 text-primary" />;
+        Caption: ({ displayMonth }) => {
+          const { goToMonth, nextMonth, previousMonth } = useDayPicker();
+          return (
+            <div className="flex items-center justify-between px-2 py-4 mb-4">
+              <Button 
+                variant="outline" 
+                size="icon" 
+                className="h-10 w-10 rounded-full border-primary/20 text-primary hover:bg-primary/10 transition-all shadow-sm" 
+                disabled={!previousMonth}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  previousMonth && goToMonth(previousMonth);
+                }}
+              >
+                <ChevronLeft className="h-6 w-6" />
+              </Button>
+              <div className="text-xl font-bold text-secondary tracking-tight">
+                {format(displayMonth, 'MMMM yyyy')}
+              </div>
+              <Button 
+                variant="outline" 
+                size="icon" 
+                className="h-10 w-10 rounded-full border-primary/20 text-primary hover:bg-primary/10 transition-all shadow-sm" 
+                disabled={!nextMonth}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  nextMonth && goToMonth(nextMonth);
+                }}
+              >
+                <ChevronRight className="h-6 w-6" />
+              </Button>
+            </div>
+          );
         }
       }}
       {...props}
