@@ -18,30 +18,30 @@ function Calendar({
   return (
     <DayPicker
       showOutsideDays={showOutsideDays}
-      className={cn("p-6 rounded-2xl border shadow-xl bg-white", className)}
+      className={cn("p-4 md:p-6 rounded-2xl border shadow-xl bg-white w-full", className)}
       classNames={{
-        months: "flex flex-col sm:flex-row space-y-4 sm:space-x-4 sm:space-y-0",
-        month: "space-y-6",
+        months: "flex flex-col sm:flex-row space-y-4 sm:space-x-4 sm:space-y-0 w-full",
+        month: "space-y-6 w-full",
         month_caption: "flex justify-center pt-1 relative items-center mb-4 px-10",
         caption_label: "text-base font-bold text-secondary tracking-tight",
         nav: "flex items-center gap-1",
         button_previous: cn(
           buttonVariants({ variant: "outline" }),
-          "h-9 w-9 bg-transparent p-0 opacity-70 hover:opacity-100 transition-all rounded-full border-primary/20 absolute left-2"
+          "h-8 w-8 bg-transparent p-0 opacity-70 hover:opacity-100 transition-all rounded-full border-primary/20 absolute left-2"
         ),
         button_next: cn(
           buttonVariants({ variant: "outline" }),
-          "h-9 w-9 bg-transparent p-0 opacity-70 hover:opacity-100 transition-all rounded-full border-primary/20 absolute right-2"
+          "h-8 w-8 bg-transparent p-0 opacity-70 hover:opacity-100 transition-all rounded-full border-primary/20 absolute right-2"
         ),
-        month_grid: "w-full border-collapse",
-        weekdays: "flex mb-2",
+        month_grid: "w-full border-collapse space-y-1",
+        weekdays: "flex w-full mb-2",
         weekday:
-          "text-muted-foreground rounded-md w-12 md:w-14 font-bold text-[0.7rem] md:text-[0.75rem] uppercase tracking-widest text-center",
+          "text-muted-foreground rounded-md flex-1 font-bold text-[0.65rem] md:text-[0.75rem] uppercase tracking-widest text-center",
         week: "flex w-full mt-1",
-        day: "h-12 w-12 md:h-14 md:w-14 text-center text-sm p-0 relative focus-within:relative focus-within:z-20",
+        day: "h-10 w-10 md:h-12 md:w-12 flex-1 text-center text-sm p-0 relative focus-within:relative focus-within:z-20",
         day_button: cn(
           buttonVariants({ variant: "ghost" }),
-          "h-full w-full p-0 font-medium aria-selected:opacity-100 hover:bg-primary/10 hover:text-primary transition-all duration-200 rounded-xl"
+          "h-full w-full p-0 font-medium aria-selected:opacity-100 hover:bg-primary/10 hover:text-primary transition-all duration-200 rounded-xl flex items-center justify-center"
         ),
         selected:
           "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground font-bold shadow-lg scale-105",

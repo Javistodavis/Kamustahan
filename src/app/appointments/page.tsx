@@ -11,6 +11,7 @@ import { db, Appointment, User as UserType } from '@/lib/db';
 import { Toaster } from '@/components/ui/toaster';
 import { toast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/use-auth';
+import { cn } from '@/lib/utils';
 
 export default function AppointmentsPage() {
   const { user } = useAuth();
@@ -102,7 +103,7 @@ export default function AppointmentsPage() {
   }
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500 p-6 md:p-12 lg:p-16">
+    <div className="space-y-8 animate-in fade-in duration-500 p-4 md:p-8 lg:p-12">
       <Toaster />
       <div className="space-y-1">
         <h1 className="text-3xl font-bold text-secondary">Appointments</h1>
@@ -136,7 +137,7 @@ export default function AppointmentsPage() {
                   mode="single"
                   selected={date}
                   onSelect={handleDateSelect}
-                  className="w-full max-w-md"
+                  className="w-full max-w-sm md:max-w-md"
                 />
               </div>
 
@@ -151,7 +152,7 @@ export default function AppointmentsPage() {
                         key={slot} 
                         variant={selectedSlot === slot ? "default" : "outline"} 
                         size="lg" 
-                        className="transition-all rounded-xl h-14 text-base font-medium"
+                        className="transition-all rounded-xl h-14 text-sm md:text-base font-medium"
                         onClick={() => setSelectedSlot(slot)}
                       >
                         {slot}
