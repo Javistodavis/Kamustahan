@@ -48,15 +48,15 @@ function Calendar({
         Caption: ({ displayMonth }) => {
           const { goToMonth, nextMonth, previousMonth } = useDayPicker();
           return (
-            <div className="flex items-center justify-between px-2 py-4 mb-4">
-              <div className="text-xl font-bold text-secondary tracking-tight">
+            <div className="flex items-center gap-4 px-2 py-4 mb-4">
+              <div className="text-xl font-bold text-secondary tracking-tight whitespace-nowrap">
                 {format(displayMonth, 'MMMM yyyy')}
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1">
                 <Button 
-                  variant="outline" 
+                  variant="ghost" 
                   size="icon" 
-                  className="h-10 w-10 rounded-full border-primary/20 text-primary hover:bg-primary/10 transition-all shadow-sm" 
+                  className="h-9 w-9 rounded-full text-primary hover:bg-primary/10 transition-all" 
                   disabled={!previousMonth}
                   onClick={(e) => {
                     e.preventDefault();
@@ -67,9 +67,9 @@ function Calendar({
                   <ChevronLeft className="h-5 w-5" />
                 </Button>
                 <Button 
-                  variant="outline" 
+                  variant="ghost" 
                   size="icon" 
-                  className="h-10 w-10 rounded-full border-primary/20 text-primary hover:bg-primary/10 transition-all shadow-sm" 
+                  className="h-9 w-9 rounded-full text-primary hover:bg-primary/10 transition-all" 
                   disabled={!nextMonth}
                   onClick={(e) => {
                     e.preventDefault();
