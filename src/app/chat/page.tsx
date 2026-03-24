@@ -23,11 +23,14 @@ export default function ChatPage() {
   const [loading, setLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  // Auto-scroll to bottom on new messages
+  // Auto-scroll to bottom on new messages or loading state change
   useEffect(() => {
     const scrollContainer = document.querySelector('[data-radix-scroll-area-viewport]');
     if (scrollContainer) {
-      scrollContainer.scrollTop = scrollContainer.scrollHeight;
+      scrollContainer.scrollTo({
+        top: scrollContainer.scrollHeight,
+        behavior: 'smooth'
+      });
     }
   }, [messages, loading]);
 
@@ -57,22 +60,22 @@ export default function ChatPage() {
 
       setMessages(prev => [...prev, { role: 'model', content: result.response }]);
     } catch (error: any) {
-      console.error("Chat Error:", error);
+      console.error("Chat UI Error:", error);
       setMessages(prev => [...prev, { 
         role: 'model', 
-        content: "I'm having trouble connecting right now. This usually happens if the AI service is overloaded or the API key is missing. Please try again in a moment." 
+        content: "I'm having a little trouble connecting. Could you try saying that again?" 
       }]);
     } finally {
       setLoading(false);
     }
-  };
+  }
 
   const clearChat = () => {
     setMessages([]);
   };
 
   return (
-    <div className="flex flex-col h-full w-full animate-in fade-in duration-500 p-6 md:p-12 lg:p-16">
+    <div className="flex flex-col h-full w-full animate-in fade-in duration-500 p-4 md:p-8 lg:p-12 pb-24 md:pb-8">
       <div className="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-1">
           <h1 className="text-2xl md:text-3xl font-bold text-secondary flex items-center gap-3">
@@ -80,11 +83,11 @@ export default function ChatPage() {
           </h1>
           <p className="text-xs md:text-sm text-muted-foreground italic flex items-center gap-2">
             <span className="shrink-0"><Info className="h-3 w-3 md:h-4 md:w-4" /></span>
-            Guided support based on your check-ins and schedule. Not clinical therapy.
+            Guided support based on your check-ins. Not clinical therapy.
           </p>
         </div>
         {messages.length > 0 && (
-          <Button variant="outline" size="sm" onClick={clearChat} className="gap-2 text-xs h-8">
+          <Button variant="outline" size="sm" onClick={clearChat} className="gap-2 text-xs h-8 w-fit">
             <RefreshCcw className="h-3 w-3" /> Clear Chat
           </Button>
         )}
@@ -95,21 +98,21 @@ export default function ChatPage() {
           <ScrollArea className="h-full p-4 md:p-6" ref={scrollRef}>
             <div className="space-y-6 pb-4">
               {messages.length === 0 && (
-                <div className="flex flex-col items-center justify-center min-h-[400px] text-center space-y-4 opacity-50">
+                <div className="flex flex-col items-center justify-center min-h-[300px] md:min-h-[400px] text-center space-y-4 opacity-50">
                   <div className="p-4 md:p-6 bg-primary/20 rounded-full animate-pulse">
                     <Sparkles className="h-10 w-10 md:h-12 md:w-12 text-primary" />
                   </div>
-                  <div className="space-y-2 max-w-sm">
+                  <div className="space-y-2 max-w-sm px-4">
                     <p className="font-bold text-secondary text-lg">Hello, {user?.name.split(' ')[0]}!</p>
                     <p className="text-sm text-muted-foreground">
-                      I'm your AI companion. I can help you reflect on your recent check-ins, discuss stress patterns, or help you understand your upcoming counselor appointments.
+                      I'm your AI companion. I can help you reflect on your recent check-ins or discuss your upcoming counselor appointments.
                     </p>
                     <div className="pt-4 flex flex-wrap justify-center gap-2">
                       <Button variant="secondary" size="sm" className="text-[10px]" onClick={() => setInput("What patterns do you see in my check-ins?")}>
-                        "What patterns do you see in my check-ins?"
+                        "Analyze my patterns"
                       </Button>
                       <Button variant="secondary" size="sm" className="text-[10px]" onClick={() => setInput("When is my next appointment?")}>
-                        "When is my next appointment?"
+                        "Next appointment?"
                       </Button>
                     </div>
                   </div>
