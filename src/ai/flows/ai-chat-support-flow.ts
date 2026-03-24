@@ -31,11 +31,25 @@ const ChatSupportOutputSchema = z.object({
 
 export async function chatSupport(input: ChatSupportInput) {
   try {
-    return await chatSupportFlow(input);
+    // We add a timeout safety net for the server action
+    const result = await Promise.race([
+      chatSupportFlow(input),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('AI Request Timeout')), 25000))
+    ]) as { response: string };
+    
+    return result;
   } catch (error: any) {
-    console.error("Chat Support Flow Error (check your API key):", error);
+    console.error("Chat Support Flow Error:", error);
+    
+    // Check for specific API Key errors to provide better feedback
+    if (error.message?.includes('API key not valid') || error.message?.includes('INVALID_ARGUMENT')) {
+      return { 
+        response: "I'm currently in 'offline' mode because a valid Gemini API key hasn't been configured yet. Please add a valid GOOGLE_GENAI_API_KEY to your .env file to enable my full AI capabilities." 
+      };
+    }
+    
     return { 
-      response: "I'm currently in 'offline' mode because a valid Gemini API key hasn't been configured yet. Please add a valid GOOGLE_GENAI_API_KEY to your .env file to enable my full AI capabilities." 
+      response: "I'm having a bit of trouble thinking right now. Could you try sending that again? (Error: " + (error.message || "Unknown issue") + ")"
     };
   }
 }
@@ -68,7 +82,7 @@ const chatSupportFlow = ai.defineFlow(
       `,
       prompt: message,
       messages: history.map(h => ({
-        role: h.role as 'user' | 'model',
+        role: h.role === 'user' ? 'user' : 'model',
         content: [{ text: h.content }]
       }))
     });
