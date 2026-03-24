@@ -19,7 +19,7 @@ function Calendar({
   return (
     <DayPicker
       showOutsideDays={showOutsideDays}
-      className={cn("p-6 md:p-8 rounded-2xl border shadow-2xl bg-white w-full", className)}
+      className={cn("p-6 md:p-8 rounded-2xl border shadow-2xl bg-white w-full max-w-full", className)}
       classNames={{
         months: "flex flex-col sm:flex-row space-y-4 sm:space-x-4 sm:space-y-0 w-full",
         month: "space-y-6 w-full",

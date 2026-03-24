@@ -76,7 +76,7 @@ export default function CounselorAvailabilityPage() {
               mode="single"
               selected={date}
               onSelect={handleDateSelect}
-              className="w-full border-none shadow-none"
+              className="w-full border-none shadow-none p-0"
             />
           </CardContent>
         </Card>
