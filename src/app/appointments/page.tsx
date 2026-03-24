@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Clock, User, CheckCircle2, CalendarDays } from 'lucide-react';
+import { Clock, User, CheckCircle2, CalendarDays, Info } from 'lucide-react';
 import { db, Appointment, User as UserType } from '@/lib/db';
 import { Toaster } from '@/components/ui/toaster';
 import { toast } from '@/hooks/use-toast';
@@ -103,7 +103,7 @@ export default function AppointmentsPage() {
   }
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500 p-4 md:p-8 lg:p-12">
+    <div className="space-y-8 animate-in fade-in duration-500 p-6 md:p-12 lg:p-16">
       <Toaster />
       <div className="space-y-1">
         <h1 className="text-3xl font-bold text-secondary">Appointments</h1>
@@ -111,17 +111,21 @@ export default function AppointmentsPage() {
       </div>
 
       <div className="grid gap-8 lg:grid-cols-2">
-        {user?.role === 'student' && (
-          <Card className="shadow-2xl border-none">
-            <CardHeader>
-              <CardTitle>Schedule a Session</CardTitle>
+        {user?.role === 'student' ? (
+          <Card className="shadow-2xl border-none bg-white overflow-hidden">
+            <CardHeader className="bg-primary/5 border-b">
+              <CardTitle className="flex items-center gap-2">
+                <CalendarDays className="h-5 w-5 text-primary" /> Schedule a Session
+              </CardTitle>
               <CardDescription>Select a counselor and date to see availability.</CardDescription>
             </CardHeader>
-            <CardContent className="flex flex-col items-center gap-8">
-              <div className="w-full space-y-2">
-                <label className="text-sm font-semibold text-secondary">Choose Counselor</label>
+            <CardContent className="p-8 space-y-8">
+              <div className="space-y-3">
+                <label className="text-sm font-bold text-secondary flex items-center gap-2">
+                  <User className="h-4 w-4" /> Choose Your Counselor
+                </label>
                 <Select value={selectedCounselorId} onValueChange={setSelectedCounselorId}>
-                  <SelectTrigger className="h-12">
+                  <SelectTrigger className="h-12 border-primary/20 focus:ring-primary">
                     <SelectValue placeholder="Select a counselor" />
                   </SelectTrigger>
                   <SelectContent>
@@ -132,27 +136,43 @@ export default function AppointmentsPage() {
                 </Select>
               </div>
 
-              <div className="w-full flex justify-center">
-                <Calendar
-                  mode="single"
-                  selected={date}
-                  onSelect={handleDateSelect}
-                  className="w-full max-w-sm md:max-w-md"
-                />
+              <div className="space-y-3">
+                <label className="text-sm font-bold text-secondary flex items-center gap-2">
+                  <CalendarDays className="h-4 w-4" /> Pick a Date
+                </label>
+                <div className="flex justify-center border rounded-2xl p-4 bg-muted/5">
+                  <Calendar
+                    mode="single"
+                    selected={date}
+                    onSelect={handleDateSelect}
+                    className="w-full"
+                  />
+                </div>
               </div>
 
-              <div className="w-full space-y-4">
-                <span className="text-sm font-semibold flex items-center gap-2">
-                  <Clock className="h-4 w-4" /> Available Time Slots for {date?.toLocaleDateString()}
-                </span>
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-bold text-secondary flex items-center gap-2">
+                    <Clock className="h-4 w-4" /> Available Slots
+                  </span>
+                  {date && (
+                    <Badge variant="outline" className="text-[10px] uppercase font-bold text-primary border-primary/20">
+                      {date.toLocaleDateString()}
+                    </Badge>
+                  )}
+                </div>
+                
                 {availableSlots.length > 0 ? (
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                     {availableSlots.map(slot => (
                       <Button 
                         key={slot} 
                         variant={selectedSlot === slot ? "default" : "outline"} 
                         size="lg" 
-                        className="transition-all rounded-xl h-14 text-sm md:text-base font-medium"
+                        className={cn(
+                          "transition-all rounded-xl h-14 text-sm font-bold",
+                          selectedSlot === slot ? "shadow-md scale-105" : "hover:bg-primary/5"
+                        )}
                         onClick={() => setSelectedSlot(slot)}
                       >
                         {slot}
@@ -160,28 +180,42 @@ export default function AppointmentsPage() {
                     ))}
                   </div>
                 ) : (
-                  <div className="text-center py-8 text-sm text-muted-foreground bg-muted/30 rounded-2xl border-2 border-dashed">
-                    No available slots for this date or counselor.
+                  <div className="flex flex-col items-center justify-center py-10 text-center space-y-2 bg-muted/20 rounded-2xl border-2 border-dashed">
+                    <Info className="h-6 w-6 text-muted-foreground" />
+                    <p className="text-sm text-muted-foreground font-medium">No availability found for this day.</p>
                   </div>
                 )}
+                
                 <Button 
-                  className="w-full mt-6 h-16 text-lg shadow-xl" 
+                  className="w-full mt-6 h-16 text-lg shadow-xl font-bold rounded-2xl" 
                   size="lg" 
                   onClick={handleBook}
                   disabled={!selectedSlot}
                 >
-                  Request Appointment
+                  Request Session
                 </Button>
               </div>
             </CardContent>
           </Card>
+        ) : (
+          <div className="flex flex-col items-center justify-center p-12 bg-muted/10 rounded-3xl border-2 border-dashed">
+             <CalendarDays className="h-12 w-12 text-muted-foreground mb-4" />
+             <h3 className="text-xl font-bold text-secondary">Student Self-Booking</h3>
+             <p className="text-sm text-muted-foreground text-center mt-2 max-w-xs">
+               Students can book sessions with you based on your published availability. 
+               Go to your Availability page to manage your slots.
+             </p>
+             <Button className="mt-6" variant="outline" onClick={() => window.location.href = '/dashboard/counselor/availability'}>
+               Manage My Availability
+             </Button>
+          </div>
         )}
 
         <div className="space-y-6 lg:col-span-1">
           {user?.role === 'student' && selectedCounselor && (
             <Card className="shadow-md border-none bg-primary/5">
-              <CardHeader>
-                <CardTitle className="text-lg">About Your Selection</CardTitle>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-lg">Selected Professional</CardTitle>
               </CardHeader>
               <CardContent className="flex items-center gap-4">
                 <div className="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center text-primary shadow-inner">
@@ -190,7 +224,7 @@ export default function AppointmentsPage() {
                 <div>
                   <p className="font-bold text-secondary text-lg">{selectedCounselor.name}</p>
                   <p className="text-sm text-muted-foreground">Guidance Counselor</p>
-                  <Badge className="mt-1 bg-primary text-white border-none px-3">Available for sessions</Badge>
+                  <Badge className="mt-1 bg-primary text-white border-none px-3 font-bold">Priority Support</Badge>
                 </div>
               </CardContent>
             </Card>
@@ -198,36 +232,36 @@ export default function AppointmentsPage() {
 
           <div className="space-y-4">
             <h3 className="text-xl font-bold text-secondary flex items-center gap-2">
-              <CalendarDays className="h-5 w-5 text-primary" /> {user?.role === 'student' ? 'My Appointments' : 'Upcoming Student Sessions'}
+              <CalendarDays className="h-5 w-5 text-primary" /> {user?.role === 'student' ? 'My Schedule' : 'Upcoming Sessions'}
             </h3>
             <div className="space-y-3">
               {myAppointments.length > 0 ? (
                 myAppointments.map(app => (
-                  <Card key={app.id} className="shadow-sm border-l-4 border-l-primary hover:shadow-md transition-shadow">
+                  <Card key={app.id} className="shadow-sm border-l-4 border-l-primary hover:shadow-md transition-all">
                     <CardContent className="p-4 flex items-center justify-between">
                       <div className="flex items-center gap-4">
                         <div className="bg-secondary/10 p-2 rounded-lg text-secondary">
                           <CalendarDays className="h-5 w-5" />
                         </div>
                         <div>
-                          <p className="font-bold text-secondary">
+                          <p className="font-bold text-secondary text-base">
                             {user?.role === 'student' ? app.counselorName : app.studentName}
                           </p>
-                          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                          <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
                             <Clock className="h-3 w-3" />
                             {app.date} at {app.time}
                           </div>
                         </div>
                       </div>
-                      <Badge className={cn("px-3 py-1", getStatusColor(app.status))} variant="outline">
-                        {app.status.charAt(0).toUpperCase() + app.status.slice(1)}
+                      <Badge className={cn("px-3 py-1 font-bold", getStatusColor(app.status))} variant="outline">
+                        {app.status.toUpperCase()}
                       </Badge>
                     </CardContent>
                   </Card>
                 ))
               ) : (
                 <div className="text-center py-12 text-muted-foreground border-2 border-dashed rounded-2xl bg-muted/5">
-                  No upcoming appointments found.
+                  No upcoming sessions found.
                 </div>
               )}
             </div>
