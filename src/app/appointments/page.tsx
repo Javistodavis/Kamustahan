@@ -8,40 +8,34 @@ import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Clock, User, CheckCircle2, CalendarDays } from 'lucide-react';
 import { db, Appointment, User as UserType } from '@/lib/db';
-import { format } from 'date-fns';
 import { Toaster } from '@/components/ui/toaster';
 import { toast } from '@/hooks/use-toast';
+import { useAuth } from '@/hooks/use-auth';
 
 export default function AppointmentsPage() {
+  const { user } = useAuth();
   const [date, setDate] = useState<Date | undefined>(new Date());
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
   const [availableSlots, setAvailableSlots] = useState<string[]>([]);
   const [booked, setBooked] = useState(false);
   const [myAppointments, setMyAppointments] = useState<Appointment[]>([]);
-  const [role, setRole] = useState<string | null>(null);
-  const [userId, setUserId] = useState<string | null>(null);
   const [counselors, setCounselors] = useState<UserType[]>([]);
   const [selectedCounselorId, setSelectedCounselorId] = useState<string>('c1');
 
   useEffect(() => {
-    const userRole = localStorage.getItem('userRole');
-    const uId = localStorage.getItem('userId');
-    setRole(userRole);
-    setUserId(uId);
-    
     const allCounselors = db.getCounselors();
     setCounselors(allCounselors);
 
-    if (uId) {
-      if (userRole === 'student') {
-        setMyAppointments(db.getStudentAppointments(uId));
+    if (user) {
+      if (user.role === 'student') {
+        setMyAppointments(db.getStudentAppointments(user.id));
       } else {
-        setMyAppointments(db.getCounselorAppointments(uId));
+        setMyAppointments(db.getCounselorAppointments(user.id));
       }
     }
 
     loadAvailableSlots(selectedCounselorId, new Date());
-  }, [selectedCounselorId]);
+  }, [selectedCounselorId, user]);
 
   const loadAvailableSlots = (cId: string, selectedDate: Date) => {
     const dayStr = selectedDate.toISOString().split('T')[0];
@@ -58,14 +52,14 @@ export default function AppointmentsPage() {
   };
 
   const handleBook = () => {
-    if (!date || !selectedSlot || !userId) return;
+    if (!date || !selectedSlot || !user) return;
 
     const counselor = db.getUser(selectedCounselorId);
 
     db.addAppointment({
-      studentId: userId,
+      studentId: user.id,
       counselorId: selectedCounselorId,
-      studentName: localStorage.getItem('userName') || 'Student',
+      studentName: user.name,
       counselorName: counselor?.name || 'Counselor',
       date: date.toISOString().split('T')[0],
       time: selectedSlot,
@@ -73,9 +67,12 @@ export default function AppointmentsPage() {
     });
 
     setBooked(true);
-    if (userId) {
-      setMyAppointments(db.getStudentAppointments(userId));
-    }
+    setMyAppointments(db.getStudentAppointments(user.id));
+    
+    toast({
+      title: "Request Sent",
+      description: "Your session request is pending approval.",
+    });
   };
 
   const getStatusColor = (status: Appointment['status']) => {
@@ -113,17 +110,17 @@ export default function AppointmentsPage() {
       </div>
 
       <div className="grid gap-8 lg:grid-cols-2">
-        {role === 'student' && (
-          <Card className="shadow-md">
+        {user?.role === 'student' && (
+          <Card className="shadow-2xl border-none">
             <CardHeader>
               <CardTitle>Schedule a Session</CardTitle>
               <CardDescription>Select a counselor and date to see availability.</CardDescription>
             </CardHeader>
-            <CardContent className="flex flex-col items-center gap-6">
+            <CardContent className="flex flex-col items-center gap-8">
               <div className="w-full space-y-2">
                 <label className="text-sm font-semibold text-secondary">Choose Counselor</label>
                 <Select value={selectedCounselorId} onValueChange={setSelectedCounselorId}>
-                  <SelectTrigger>
+                  <SelectTrigger className="h-12">
                     <SelectValue placeholder="Select a counselor" />
                   </SelectTrigger>
                   <SelectContent>
@@ -134,23 +131,27 @@ export default function AppointmentsPage() {
                 </Select>
               </div>
 
-              <Calendar
-                mode="single"
-                selected={date}
-                onSelect={handleDateSelect}
-                className="rounded-md border shadow-sm"
-              />
+              <div className="w-full flex justify-center">
+                <Calendar
+                  mode="single"
+                  selected={date}
+                  onSelect={handleDateSelect}
+                  className="w-full max-w-md"
+                />
+              </div>
 
               <div className="w-full space-y-4">
-                <span className="text-sm font-semibold">Available Time Slots for {date?.toLocaleDateString()}</span>
+                <span className="text-sm font-semibold flex items-center gap-2">
+                  <Clock className="h-4 w-4" /> Available Time Slots for {date?.toLocaleDateString()}
+                </span>
                 {availableSlots.length > 0 ? (
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                     {availableSlots.map(slot => (
                       <Button 
                         key={slot} 
                         variant={selectedSlot === slot ? "default" : "outline"} 
-                        size="sm" 
-                        className="transition-all"
+                        size="lg" 
+                        className="transition-all rounded-xl h-14 text-base font-medium"
                         onClick={() => setSelectedSlot(slot)}
                       >
                         {slot}
@@ -158,12 +159,12 @@ export default function AppointmentsPage() {
                     ))}
                   </div>
                 ) : (
-                  <div className="text-center py-4 text-sm text-muted-foreground bg-muted/30 rounded-lg">
+                  <div className="text-center py-8 text-sm text-muted-foreground bg-muted/30 rounded-2xl border-2 border-dashed">
                     No available slots for this date or counselor.
                   </div>
                 )}
                 <Button 
-                  className="w-full mt-4" 
+                  className="w-full mt-6 h-16 text-lg shadow-xl" 
                   size="lg" 
                   onClick={handleBook}
                   disabled={!selectedSlot}
@@ -176,40 +177,40 @@ export default function AppointmentsPage() {
         )}
 
         <div className="space-y-6 lg:col-span-1">
-          {role === 'student' && selectedCounselor && (
-            <Card className="shadow-md">
+          {user?.role === 'student' && selectedCounselor && (
+            <Card className="shadow-md border-none bg-primary/5">
               <CardHeader>
                 <CardTitle className="text-lg">About Your Selection</CardTitle>
               </CardHeader>
               <CardContent className="flex items-center gap-4">
-                <div className="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center text-primary">
+                <div className="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center text-primary shadow-inner">
                   <User className="h-8 w-8" />
                 </div>
                 <div>
                   <p className="font-bold text-secondary text-lg">{selectedCounselor.name}</p>
                   <p className="text-sm text-muted-foreground">Guidance Counselor</p>
-                  <Badge className="mt-1 bg-primary/20 text-primary border-none">Available for sessions</Badge>
+                  <Badge className="mt-1 bg-primary text-white border-none px-3">Available for sessions</Badge>
                 </div>
               </CardContent>
             </Card>
           )}
 
           <div className="space-y-4">
-            <h3 className="text-xl font-bold text-secondary">
-              {role === 'student' ? 'My Appointments' : 'Upcoming Student Sessions'}
+            <h3 className="text-xl font-bold text-secondary flex items-center gap-2">
+              <CalendarDays className="h-5 w-5 text-primary" /> {user?.role === 'student' ? 'My Appointments' : 'Upcoming Student Sessions'}
             </h3>
             <div className="space-y-3">
               {myAppointments.length > 0 ? (
                 myAppointments.map(app => (
-                  <Card key={app.id} className="shadow-sm border-l-4 border-l-primary">
+                  <Card key={app.id} className="shadow-sm border-l-4 border-l-primary hover:shadow-md transition-shadow">
                     <CardContent className="p-4 flex items-center justify-between">
                       <div className="flex items-center gap-4">
                         <div className="bg-secondary/10 p-2 rounded-lg text-secondary">
                           <CalendarDays className="h-5 w-5" />
                         </div>
                         <div>
-                          <p className="font-semibold text-secondary">
-                            {role === 'student' ? app.counselorName : app.studentName}
+                          <p className="font-bold text-secondary">
+                            {user?.role === 'student' ? app.counselorName : app.studentName}
                           </p>
                           <div className="flex items-center gap-2 text-xs text-muted-foreground">
                             <Clock className="h-3 w-3" />
@@ -217,14 +218,14 @@ export default function AppointmentsPage() {
                           </div>
                         </div>
                       </div>
-                      <Badge className={getStatusColor(app.status)} variant="outline">
+                      <Badge className={cn("px-3 py-1", getStatusColor(app.status))} variant="outline">
                         {app.status.charAt(0).toUpperCase() + app.status.slice(1)}
                       </Badge>
                     </CardContent>
                   </Card>
                 ))
               ) : (
-                <div className="text-center py-12 text-muted-foreground border-2 border-dashed rounded-xl">
+                <div className="text-center py-12 text-muted-foreground border-2 border-dashed rounded-2xl bg-muted/5">
                   No upcoming appointments found.
                 </div>
               )}
