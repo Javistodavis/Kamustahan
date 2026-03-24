@@ -15,6 +15,7 @@ import { cn } from '@/lib/utils';
 
 export default function AppointmentsPage() {
   const { user } = useAuth();
+  // Ensure the date is initialized to current time to start on the correct month
   const [date, setDate] = useState<Date | undefined>(new Date());
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
   const [availableSlots, setAvailableSlots] = useState<string[]>([]);
@@ -147,7 +148,7 @@ export default function AppointmentsPage() {
                     mode="single"
                     selected={date}
                     onSelect={handleDateSelect}
-                    className="w-full"
+                    className="w-full border-none shadow-none p-0"
                     disabled={(date) => date < new Date(new Date().setHours(0,0,0,0))}
                   />
                 </div>

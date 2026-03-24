@@ -18,25 +18,25 @@ function Calendar({
   return (
     <DayPicker
       showOutsideDays={showOutsideDays}
-      className={cn("p-4 md:p-6 rounded-2xl border shadow-xl bg-white w-full", className)}
+      className={cn("p-6 md:p-8 rounded-2xl border shadow-2xl bg-white w-full", className)}
       classNames={{
         months: "flex flex-col sm:flex-row space-y-4 sm:space-x-4 sm:space-y-0 w-full",
         month: "space-y-6 w-full",
-        month_caption: "flex justify-center pt-2 relative items-center mb-6",
-        caption_label: "text-lg font-bold text-secondary tracking-tight",
-        nav: "flex items-center justify-between absolute inset-x-0 top-2 px-2 z-20 pointer-events-none",
+        month_caption: "flex justify-center pt-2 relative items-center mb-8",
+        caption_label: "text-xl font-bold text-secondary tracking-tight",
+        nav: "flex items-center justify-between absolute inset-x-0 top-2 px-3 z-20",
         button_previous: cn(
           buttonVariants({ variant: "outline" }),
-          "h-10 w-10 bg-white p-0 opacity-100 transition-all rounded-full border-primary/20 flex items-center justify-center cursor-pointer shadow-sm hover:bg-primary/10 hover:border-primary/50 pointer-events-auto"
+          "h-10 w-10 bg-white p-0 opacity-100 transition-all rounded-full border-primary/20 flex items-center justify-center cursor-pointer shadow-sm hover:bg-primary/10 hover:border-primary/50"
         ),
         button_next: cn(
           buttonVariants({ variant: "outline" }),
-          "h-10 w-10 bg-white p-0 opacity-100 transition-all rounded-full border-primary/20 flex items-center justify-center cursor-pointer shadow-sm hover:bg-primary/10 hover:border-primary/50 pointer-events-auto"
+          "h-10 w-10 bg-white p-0 opacity-100 transition-all rounded-full border-primary/20 flex items-center justify-center cursor-pointer shadow-sm hover:bg-primary/10 hover:border-primary/50"
         ),
         month_grid: "w-full border-collapse",
         weekdays: "flex w-full mb-4",
         weekday:
-          "text-muted-foreground rounded-md flex-1 font-bold text-[0.7rem] md:text-[0.8rem] uppercase tracking-widest text-center",
+          "text-muted-foreground rounded-md flex-1 font-bold text-[0.7rem] md:text-[0.8rem] uppercase tracking-[0.2em] text-center",
         week: "flex w-full mt-2 gap-1",
         day: "flex-1 aspect-square text-center text-sm p-0 relative focus-within:relative focus-within:z-10",
         day_button: cn(

@@ -18,6 +18,7 @@ const DEFAULT_SLOTS = [
 ];
 
 export default function CounselorAvailabilityPage() {
+  // Initialize with today's date
   const [date, setDate] = useState<Date | undefined>(new Date());
   const [selectedSlots, setSelectedSlots] = useState<string[]>([]);
   const [counselorId, setCounselorId] = useState<string>('');
@@ -75,7 +76,7 @@ export default function CounselorAvailabilityPage() {
               mode="single"
               selected={date}
               onSelect={handleDateSelect}
-              className="w-full max-w-full"
+              className="w-full border-none shadow-none"
             />
           </CardContent>
         </Card>
