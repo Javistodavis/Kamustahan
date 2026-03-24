@@ -58,7 +58,7 @@ export default function CounselorAvailabilityPage() {
   };
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
+    <div className="space-y-8 animate-in fade-in duration-500 p-6 md:p-12 lg:p-16">
       <Toaster />
       <div className="space-y-1">
         <h1 className="text-3xl font-bold text-secondary">Manage Availability</h1>
@@ -66,28 +66,28 @@ export default function CounselorAvailabilityPage() {
       </div>
 
       <div className="grid gap-8 lg:grid-cols-2">
-        <Card className="shadow-md">
+        <Card className="shadow-2xl border-none bg-white">
           <CardHeader>
             <CardTitle>Select Date</CardTitle>
           </CardHeader>
-          <CardContent className="flex justify-center">
+          <CardContent className="flex justify-center p-8">
             <Calendar
               mode="single"
               selected={date}
               onSelect={handleDateSelect}
-              className="rounded-md border shadow-sm"
+              className="w-full"
             />
           </CardContent>
         </Card>
 
-        <Card className="shadow-md">
+        <Card className="shadow-2xl border-none bg-white">
           <CardHeader>
             <CardTitle>Available Slots</CardTitle>
             <CardDescription>
               {date ? `Set availability for ${date.toLocaleDateString()}` : 'Please select a date first'}
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-6">
+          <CardContent className="space-y-6 p-8">
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
               {DEFAULT_SLOTS.map(slot => (
                 <div key={slot} className="flex items-center space-x-2">
@@ -96,11 +96,11 @@ export default function CounselorAvailabilityPage() {
                     checked={selectedSlots.includes(slot)}
                     onCheckedChange={() => toggleSlot(slot)}
                   />
-                  <Label htmlFor={slot} className="text-sm cursor-pointer">{slot}</Label>
+                  <Label htmlFor={slot} className="text-sm cursor-pointer font-medium">{slot}</Label>
                 </div>
               ))}
             </div>
-            <Button className="w-full mt-4" onClick={handleSave} disabled={!date}>
+            <Button className="w-full mt-4 h-14 text-lg font-bold rounded-xl shadow-lg" onClick={handleSave} disabled={!date}>
               Save Availability
             </Button>
           </CardContent>
