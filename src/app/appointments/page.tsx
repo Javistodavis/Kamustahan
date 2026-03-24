@@ -112,14 +112,14 @@ export default function AppointmentsPage() {
 
       <div className="grid gap-8 lg:grid-cols-2">
         {user?.role === 'student' ? (
-          <Card className="shadow-2xl border-none bg-white overflow-hidden">
-            <CardHeader className="bg-primary/5 border-b">
+          <Card className="shadow-2xl border-none bg-white overflow-hidden flex flex-col">
+            <CardHeader className="bg-primary/5 border-b shrink-0">
               <CardTitle className="flex items-center gap-2">
                 <CalendarDays className="h-5 w-5 text-primary" /> Schedule a Session
               </CardTitle>
               <CardDescription>Select a counselor and date to see availability.</CardDescription>
             </CardHeader>
-            <CardContent className="p-8 space-y-8">
+            <CardContent className="p-4 md:p-8 space-y-8 flex-1 overflow-y-auto">
               <div className="space-y-3">
                 <label className="text-sm font-bold text-secondary flex items-center gap-2">
                   <User className="h-4 w-4" /> Choose Your Counselor
@@ -140,7 +140,7 @@ export default function AppointmentsPage() {
                 <label className="text-sm font-bold text-secondary flex items-center gap-2">
                   <CalendarDays className="h-4 w-4" /> Pick a Date
                 </label>
-                <div className="flex justify-center border rounded-2xl p-4 bg-muted/5">
+                <div className="flex justify-center w-full max-w-full overflow-hidden">
                   <Calendar
                     mode="single"
                     selected={date}

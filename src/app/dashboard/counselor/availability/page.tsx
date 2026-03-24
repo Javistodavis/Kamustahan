@@ -70,12 +70,12 @@ export default function CounselorAvailabilityPage() {
           <CardHeader>
             <CardTitle>Select Date</CardTitle>
           </CardHeader>
-          <CardContent className="flex justify-center p-8">
+          <CardContent className="flex justify-center p-4 md:p-8 overflow-hidden">
             <Calendar
               mode="single"
               selected={date}
               onSelect={handleDateSelect}
-              className="w-full"
+              className="w-full max-w-full"
             />
           </CardContent>
         </Card>
