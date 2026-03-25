@@ -98,21 +98,39 @@ export default function ChatPage() {
           <ScrollArea className="h-full p-4 md:p-6" ref={scrollRef}>
             <div className="space-y-6 pb-4">
               {messages.length === 0 && (
-                <div className="flex flex-col items-center justify-center min-h-[300px] md:min-h-[400px] text-center space-y-4 opacity-50">
-                  <div className="p-4 md:p-6 bg-primary/20 rounded-full animate-pulse">
-                    <Sparkles className="h-10 w-10 md:h-12 md:w-12 text-primary" />
+                <div className="flex flex-col items-center justify-center min-h-[400px] md:min-h-[500px] text-center space-y-8 animate-in zoom-in duration-700">
+                  <div className="p-8 md:p-10 bg-gradient-to-br from-primary/30 to-primary/5 rounded-full shadow-inner relative ring-4 ring-primary/5">
+                    <Sparkles className="h-14 w-14 md:h-20 md:w-20 text-primary animate-pulse" />
+                    <div className="absolute top-2 right-2 w-4 h-4 bg-primary rounded-full animate-ping" />
                   </div>
-                  <div className="space-y-2 max-w-sm px-4">
-                    <p className="font-bold text-secondary text-lg">Hello, {user?.name.split(' ')[0]}!</p>
-                    <p className="text-sm text-muted-foreground">
+                  
+                  <div className="space-y-4 max-w-md px-6 bg-white/60 p-10 rounded-[2.5rem] backdrop-blur-md border border-primary/20 shadow-2xl relative overflow-hidden group">
+                    <div className="absolute -top-12 -left-12 w-32 h-32 bg-primary/10 rounded-full blur-3xl group-hover:bg-primary/20 transition-colors" />
+                    
+                    <h2 className="text-3xl md:text-4xl font-black text-primary tracking-tight relative z-10">
+                      Hello, {user?.name.split(' ')[0]}!
+                    </h2>
+                    
+                    <p className="text-sm md:text-base text-secondary font-medium leading-relaxed relative z-10">
                       I'm your AI companion. I can help you reflect on your recent check-ins or discuss your upcoming counselor appointments.
                     </p>
-                    <div className="pt-4 flex flex-wrap justify-center gap-2">
-                      <Button variant="secondary" size="sm" className="text-[10px]" onClick={() => setInput("What patterns do you see in my check-ins?")}>
-                        "Analyze my patterns"
+                    
+                    <div className="pt-6 flex flex-wrap justify-center gap-3 relative z-10">
+                      <Button 
+                        variant="default" 
+                        size="lg" 
+                        className="rounded-2xl shadow-xl hover:scale-105 transition-transform bg-primary px-6 h-14" 
+                        onClick={() => setInput("What patterns do you see in my check-ins?")}
+                      >
+                        <Sparkles className="mr-2 h-5 w-5" /> Analyze Patterns
                       </Button>
-                      <Button variant="secondary" size="sm" className="text-[10px]" onClick={() => setInput("When is my next appointment?")}>
-                        "Next appointment?"
+                      <Button 
+                        variant="outline" 
+                        size="lg" 
+                        className="rounded-2xl border-primary/30 text-secondary hover:bg-primary/5 shadow-md px-6 h-14 font-bold" 
+                        onClick={() => setInput("When is my next appointment?")}
+                      >
+                        Next appointment?
                       </Button>
                     </div>
                   </div>
