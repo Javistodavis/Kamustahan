@@ -28,8 +28,16 @@ export async function assessStudentPriority(input: z.infer<typeof AssessStudentP
 
     const response = await ai.generate({
       model: 'googleai/gemini-1.5-flash',
+      config: {
+        safetySettings: [
+          { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_NONE' },
+          { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_NONE' },
+          { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_NONE' },
+          { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_NONE' },
+        ]
+      },
       system: `Analyze the student's mood and responses. Assign urgencyScore (1-5). 
-      CRITICAL: Detect isCrisis (true if there are keywords like "hurt myself", "hopeless", "end it all", "suicide", "giving up").`,
+      CRITICAL: Detect isCrisis (true if there are indications of self-harm, suicidal ideation, or immediate threat to safety).`,
       prompt: `Student Mood: ${mood}. Responses: ${JSON.stringify(questionnaireResponses)}`,
       output: { schema: AssessStudentPriorityOutputSchema }
     });
@@ -39,7 +47,7 @@ export async function assessStudentPriority(input: z.infer<typeof AssessStudentP
     console.error("Assess Priority Error:", error);
     return {
       urgencyScore: input.mood === 'Not Good' ? 3 : 1,
-      justification: "Automatic fallback assessment (AI connection unavailable).",
+      justification: "Automatic fallback assessment due to AI unavailability.",
       isCrisis: false
     };
   }

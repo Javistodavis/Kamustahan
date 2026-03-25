@@ -29,6 +29,14 @@ export async function cognitiveReframing(
 
     const response = await ai.generate({
       model: 'googleai/gemini-1.5-flash',
+      config: {
+        safetySettings: [
+          { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_NONE' },
+          { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_NONE' },
+          { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_NONE' },
+          { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_NONE' },
+        ]
+      },
       system: `You are an expert in Cognitive Behavioral Therapy (CBT). 
       Your task is to help a student reframe a negative thought through cognitive restructuring.
       Identify the distortion, explain it, provide evidence against, and offer a balanced thought.`,
@@ -40,10 +48,10 @@ export async function cognitiveReframing(
   } catch (error) {
     console.error("Cognitive Reframing Flow Error:", error);
     return {
-      distortionType: "General Negative Thought",
-      explanation: "Thoughts aren't always facts. Sometimes our mind jumps to conclusions.",
-      evidenceAgainst: "Look for times when things worked out better than you expected.",
-      balancedThought: "I am doing my best and taking things one step at a time."
+      distortionType: "Unhelpful Thought Pattern",
+      explanation: "Our minds often jump to conclusions when we are stressed.",
+      evidenceAgainst: "Consider previous times you've successfully navigated challenges.",
+      balancedThought: "I will focus on small steps I can control right now."
     };
   }
 }

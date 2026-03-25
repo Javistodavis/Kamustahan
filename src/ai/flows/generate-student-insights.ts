@@ -33,6 +33,14 @@ export async function generateStudentInsights(
 
     const response = await ai.generate({
       model: 'googleai/gemini-1.5-flash',
+      config: {
+        safetySettings: [
+          { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_NONE' },
+          { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_NONE' },
+          { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_NONE' },
+          { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_NONE' },
+        ]
+      },
       system: `You are an empathetic and supportive counselor. Your role is to provide personalized and thoughtful insights to a student.
       Instead of just giving general advice, you must explain the "why" behind their feelings based on biological, cognitive, and environmental factors.`,
       prompt: `Mood: ${mood}. Responses: ${JSON.stringify(questionnaireResponses)}`,
@@ -43,10 +51,10 @@ export async function generateStudentInsights(
   } catch (error) {
     console.error("Generate Insights Flow Error:", error);
     return {
-      reflection: "We're here for you. Although AI analysis is currently unavailable, your counselor will review your check-in soon.",
-      biologicalFactors: "Consider checking your sleep and nutrition patterns today.",
-      cognitivePatterns: "Notice any recurring thoughts that might be affecting your mood.",
-      environmentalTriggers: "Reflect on how your current environment is impacting your well-being."
+      reflection: "We're here for you. We couldn't generate a detailed AI breakdown right now, but your counselor will review your check-in soon.",
+      biologicalFactors: "Consider checking your hydration and rest levels today.",
+      cognitivePatterns: "Notice any recurring thoughts that might be affecting how you feel.",
+      environmentalTriggers: "Reflect on how your current surroundings or social circles are impacting you."
     };
   }
 }

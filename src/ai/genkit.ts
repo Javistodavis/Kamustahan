@@ -7,9 +7,11 @@ import {googleAI} from '@genkit-ai/google-genai';
  * Otherwise, it relies on the environment variable GEMINI_API_KEY.
  */
 export function getAi(apiKey?: string) {
+  const options = (apiKey && apiKey.trim().length > 0) ? { apiKey: apiKey.trim() } : {};
+  
   return genkit({
     plugins: [
-      googleAI(apiKey ? { apiKey } : {})
+      googleAI(options)
     ],
     model: 'googleai/gemini-1.5-flash',
   });

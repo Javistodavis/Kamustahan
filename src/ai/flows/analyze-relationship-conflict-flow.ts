@@ -28,6 +28,14 @@ export async function analyzeRelationshipConflict(
 
     const response = await ai.generate({
       model: 'googleai/gemini-1.5-flash',
+      config: {
+        safetySettings: [
+          { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_NONE' },
+          { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_NONE' },
+          { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_NONE' },
+          { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_NONE' },
+        ]
+      },
       system: `You are an expert relationship counselor and communication specialist. 
       Your goal is to help a student understand a recent conflict and provide constructive ways to handle it.
       Identify misinterpretations, provide actionable tips, and explain attachment perspectives.`,
@@ -39,13 +47,13 @@ export async function analyzeRelationshipConflict(
   } catch (error) {
     console.error("Analyze Conflict Flow Error:", error);
     return {
-      whatWentWrong: "Communication is complex. We're currently having trouble analyzing this interaction automatically.",
+      whatWentWrong: "Communication can be tricky. We couldn't analyze this specific interaction right now.",
       communicationTips: [
-        "Try using 'I' statements to express your feelings.",
-        "Take a break if the conversation gets too heated.",
-        "Focus on active listening without interrupting."
+        "Focus on 'I' statements to share your feelings.",
+        "Practice active listening to understand the other person's view.",
+        "Take a short break if the conversation feels overwhelming."
       ],
-      attachmentPerspective: "Conflicts often touch on our needs for connection and safety."
+      attachmentPerspective: "Interactions often touch on our basic needs for safety and connection."
     };
   }
 }
