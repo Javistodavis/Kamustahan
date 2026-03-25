@@ -13,6 +13,8 @@ interface AuthContextType {
   login: (user: User) => void;
   logout: () => void;
   isLoading: boolean;
+  geminiApiKey: string | null;
+  setGeminiApiKey: (key: string | null) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -20,6 +22,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [geminiApiKey, setGeminiApiKeyInternal] = useState<string | null>(null);
 
   useEffect(() => {
     // Check session storage for existing session
@@ -32,6 +35,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         sessionStorage.removeItem('authUser');
       }
     }
+
+    // Load API key from local storage
+    const storedKey = localStorage.getItem('gemini_api_key');
+    if (storedKey) {
+      setGeminiApiKeyInternal(storedKey);
+    }
+
     setIsLoading(false);
   }, []);
 
@@ -48,10 +58,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(null);
     sessionStorage.removeItem('authUser');
     localStorage.clear();
+    setGeminiApiKeyInternal(null);
+  };
+
+  const setGeminiApiKey = (key: string | null) => {
+    setGeminiApiKeyInternal(key);
+    if (key) {
+      localStorage.setItem('gemini_api_key', key);
+    } else {
+      localStorage.removeItem('gemini_api_key');
+    }
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, logout, isLoading }}>
+    <AuthContext.Provider value={{ user, login, logout, isLoading, geminiApiKey, setGeminiApiKey }}>
       {children}
     </AuthContext.Provider>
   );

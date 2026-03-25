@@ -14,7 +14,8 @@ import {
   MessageSquareText, 
   Brain, 
   Clock, 
-  Heart 
+  Heart,
+  Settings
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -50,12 +51,14 @@ export function Navigation() {
     { name: 'Chat', href: '/chat', icon: MessageSquareText },
     { name: 'Reframing', href: '/tools/cognitive-reframing', icon: Brain },
     { name: 'Booking', href: '/appointments', icon: Calendar },
+    { name: 'Settings', href: '/settings', icon: Settings },
   ];
 
   const counselorItems = [
     { name: 'Dashboard', href: `/dashboard/counselor`, icon: LayoutDashboard },
     { name: 'Availability', href: '/dashboard/counselor/availability', icon: Clock },
     { name: 'Appointments', href: '/appointments', icon: Calendar },
+    { name: 'Settings', href: '/settings', icon: Settings },
   ];
 
   const navItems = user.role === 'student' ? studentItems : counselorItems;

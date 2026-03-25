@@ -1,7 +1,7 @@
 'use server';
 
-import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import { getAi } from '@/ai/genkit';
+import { z } from 'genkit';
 
 const AssessStudentPriorityInputSchema = z.object({
   studentId: z.string().describe('The ID of the student being assessed.'),
@@ -10,6 +10,7 @@ const AssessStudentPriorityInputSchema = z.object({
     question: z.string(),
     answer: z.string(),
   })).describe('Responses to the questionnaire.'),
+  apiKey: z.string().optional().describe('Optional user-provided Gemini API key.'),
 });
 
 const AssessStudentPriorityOutputSchema = z.object({
@@ -22,26 +23,20 @@ export type AssessStudentPriorityOutput = z.infer<typeof AssessStudentPriorityOu
 
 export async function assessStudentPriority(input: z.infer<typeof AssessStudentPriorityInputSchema>): Promise<AssessStudentPriorityOutput> {
   try {
-    const prompt = ai.definePrompt({
-      name: 'assessStudentPriorityPrompt',
-      input: {schema: AssessStudentPriorityInputSchema},
-      output: {schema: AssessStudentPriorityOutputSchema},
-      prompt: `Analyze the student's mood and responses. 
-      Assign urgencyScore (1-5). 
-      CRITICAL: Detect isCrisis (true if there are keywords like "hurt myself", "hopeless", "end it all", "suicide", "giving up").
-      
-      Student Mood: {{{mood}}}
-      Responses:
-      {{#each questionnaireResponses}}
-      - {{{question}}}: {{{answer}}}
-      {{/each}}`,
+    const { apiKey, mood, questionnaireResponses } = input;
+    const ai = getAi(apiKey);
+
+    const response = await ai.generate({
+      model: 'googleai/gemini-1.5-flash',
+      system: `Analyze the student's mood and responses. Assign urgencyScore (1-5). 
+      CRITICAL: Detect isCrisis (true if there are keywords like "hurt myself", "hopeless", "end it all", "suicide", "giving up").`,
+      prompt: `Student Mood: ${mood}. Responses: ${JSON.stringify(questionnaireResponses)}`,
+      output: { schema: AssessStudentPriorityOutputSchema }
     });
 
-    const {output} = await prompt(input);
-    return output!;
+    return response.output!;
   } catch (error) {
     console.error("Assess Priority Error:", error);
-    // Safe fallback defaults
     return {
       urgencyScore: input.mood === 'Not Good' ? 3 : 1,
       justification: "Automatic fallback assessment (AI connection unavailable).",

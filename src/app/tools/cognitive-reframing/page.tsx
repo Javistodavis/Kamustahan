@@ -9,27 +9,32 @@ import { cognitiveReframing, CognitiveReframingOutput } from '@/ai/flows/cogniti
 import { db, CognitiveReframing as ReframingType } from '@/lib/db';
 import { toast } from '@/hooks/use-toast';
 import { Toaster } from '@/components/ui/toaster';
+import { useAuth } from '@/hooks/use-auth';
 
 export default function CognitiveReframingPage() {
+  const { user, geminiApiKey } = useAuth();
   const [thought, setThought] = useState('');
   const [loading, setLoading] = useState(false);
   const [history, setHistory] = useState<ReframingType[]>([]);
   const [result, setResult] = useState<CognitiveReframingOutput | null>(null);
 
   useEffect(() => {
-    const studentId = localStorage.getItem('userId') || 's1';
+    const studentId = user?.id || 's1';
     setHistory(db.getCognitiveReframings(studentId));
-  }, []);
+  }, [user]);
 
   const handleSubmit = async () => {
     if (!thought.trim()) return;
     setLoading(true);
 
     try {
-      const res = await cognitiveReframing({ negativeThought: thought });
+      const res = await cognitiveReframing({ 
+        negativeThought: thought,
+        apiKey: geminiApiKey || undefined
+      });
       
       db.addCognitiveReframing({
-        studentId: localStorage.getItem('userId') || 's1',
+        studentId: user?.id || 's1',
         timestamp: new Date(),
         originalThought: thought,
         distortionType: res.distortionType,
@@ -38,7 +43,7 @@ export default function CognitiveReframingPage() {
       });
 
       setResult(res);
-      setHistory(db.getCognitiveReframings(localStorage.getItem('userId') || 's1'));
+      setHistory(db.getCognitiveReframings(user?.id || 's1'));
       toast({
         title: "Thought Reframed",
         description: "We've analyzed your thought and suggested a balanced alternative.",

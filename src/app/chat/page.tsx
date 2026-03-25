@@ -17,13 +17,12 @@ type Message = {
 };
 
 export default function ChatPage() {
-  const { user } = useAuth();
+  const { user, geminiApiKey } = useAuth();
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  // Auto-scroll to bottom on new messages or loading state change
   useEffect(() => {
     const scrollContainer = document.querySelector('[data-radix-scroll-area-viewport]');
     if (scrollContainer) {
@@ -55,7 +54,8 @@ export default function ChatPage() {
       const result = await chatSupport({
         history: messages.map(m => ({ role: m.role, content: m.content })),
         message: userMessage,
-        studentContext
+        studentContext,
+        apiKey: geminiApiKey || undefined
       });
 
       setMessages(prev => [...prev, { role: 'model', content: result.response }]);

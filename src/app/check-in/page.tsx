@@ -10,10 +10,12 @@ import { generateStudentInsights, GenerateStudentInsightsOutput } from '@/ai/flo
 import { assessStudentPriority } from '@/ai/flows/assess-student-priority-flow';
 import { db } from '@/lib/db';
 import { Progress } from '@/components/ui/progress';
+import { useAuth } from '@/hooks/use-auth';
 
 type Mood = 'Great' | 'Okay' | 'Not Good';
 
 export default function CheckInPage() {
+  const { user, geminiApiKey } = useAuth();
   const [step, setStep] = useState(1);
   const [mood, setMood] = useState<Mood | null>(null);
   const [response, setResponse] = useState('');
@@ -37,9 +39,10 @@ export default function CheckInPage() {
 
     try {
       const priorityRes = await assessStudentPriority({ 
-        studentId: localStorage.getItem('userId') || 's1', 
+        studentId: user?.id || 's1', 
         mood, 
-        questionnaireResponses: questions 
+        questionnaireResponses: questions,
+        apiKey: geminiApiKey || undefined
       });
 
       if (priorityRes.isCrisis) {
@@ -48,11 +51,15 @@ export default function CheckInPage() {
         return;
       }
 
-      const insightRes = await generateStudentInsights({ mood, questionnaireResponses: questions });
+      const insightRes = await generateStudentInsights({ 
+        mood, 
+        questionnaireResponses: questions,
+        apiKey: geminiApiKey || undefined
+      });
 
       db.addCheckIn({
-        studentId: localStorage.getItem('userId') || 's1',
-        studentName: localStorage.getItem('userName') || 'Student',
+        studentId: user?.id || 's1',
+        studentName: user?.name || 'Student',
         mood,
         timestamp: new Date(),
         responses: questions,
@@ -72,7 +79,7 @@ export default function CheckInPage() {
   };
 
   const handleFinish = () => {
-    const role = localStorage.getItem('userRole') || 'student';
+    const role = user?.role || 'student';
     router.push(`/dashboard/${role}`);
   };
 

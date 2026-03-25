@@ -9,34 +9,39 @@ import { analyzeRelationshipConflict, AnalyzeRelationshipConflictOutput } from '
 import { db, RelationshipAnalysis } from '@/lib/db';
 import { toast } from '@/hooks/use-toast';
 import { Toaster } from '@/components/ui/toaster';
+import { useAuth } from '@/hooks/use-auth';
 
 export default function RelationshipToolPage() {
+  const { user, geminiApiKey } = useAuth();
   const [description, setDescription] = useState('');
   const [loading, setLoading] = useState(false);
   const [analyses, setAnalyses] = useState<RelationshipAnalysis[]>([]);
   const [currentAnalysis, setCurrentAnalysis] = useState<AnalyzeRelationshipConflictOutput | null>(null);
 
   useEffect(() => {
-    const studentId = localStorage.getItem('userId') || 's1';
+    const studentId = user?.id || 's1';
     setAnalyses(db.getRelationshipAnalyses(studentId));
-  }, []);
+  }, [user]);
 
   const handleSubmit = async () => {
     if (!description) return;
     setLoading(true);
 
     try {
-      const result = await analyzeRelationshipConflict({ conflictDescription: description });
+      const result = await analyzeRelationshipConflict({ 
+        conflictDescription: description,
+        apiKey: geminiApiKey || undefined
+      });
       
       db.addRelationshipAnalysis({
-        studentId: localStorage.getItem('userId') || 's1',
+        studentId: user?.id || 's1',
         timestamp: new Date(),
         conflictDescription: description,
         analysis: result
       });
 
       setCurrentAnalysis(result);
-      setAnalyses(db.getRelationshipAnalyses(localStorage.getItem('userId') || 's1'));
+      setAnalyses(db.getRelationshipAnalyses(user?.id || 's1'));
       setDescription('');
       toast({
         title: "Analysis Complete",
