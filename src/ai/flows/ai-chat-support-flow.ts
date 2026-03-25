@@ -61,21 +61,27 @@ export async function chatSupport(input: ChatSupportInput) {
       }))
     });
 
-    if (!response.text) {
-      throw new Error("AI returned an empty response.");
+    // Handle empty responses more gracefully
+    const text = response.text;
+    if (!text) {
+      return { 
+        response: "I processed your request, but I couldn't generate a specific response. Could you try rephrasing your question?" 
+      };
     }
 
-    return { response: response.text };
+    return { response: text };
   } catch (error: any) {
     console.error("Chat Support Flow Error:", error);
     
     // Check for common API key issues
-    if (error.message?.includes('API_KEY_INVALID') || error.message?.includes('403')) {
-      return { response: "It seems there's an issue with your Gemini API key. Please check your settings." };
+    if (error.message?.includes('API_KEY_INVALID') || error.message?.includes('403') || error.message?.includes('401')) {
+      return { 
+        response: "It seems there's an issue with your Gemini API key. Please verify your key in Settings. If you haven't provided one, ensure the server has a valid GOOGLE_GENAI_API_KEY environment variable." 
+      };
     }
 
     return { 
-      response: "I'm having a bit of trouble thinking right now. Please ensure your API key is correct and try again."
+      response: "I'm having a bit of trouble thinking right now. This could be due to a connection issue or an invalid API key. Please check your settings and try again."
     };
   }
 }
